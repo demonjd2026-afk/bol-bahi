@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5f0">
+  <meta name="description" content="A voice-first Hindi ledger for self-help groups.">
+  <title>Bol Bahi · बोल बही</title>
+  <link rel="stylesheet" href="./src/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-inner">
+      <button class="brand" id="home-link" aria-label="Bol Bahi home">
+        <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span><strong>Bol Bahi<span>.</span></strong><small lang="hi">बोल बही</small></span>
+      </button>
+      <span class="local-label"><span aria-hidden="true"></span> Saved on this device</span>
+    </div>
+  </header>
+  <main>
+    <div class="page-heading">
+      <div class="eyebrow"><span class="group-icon" aria-hidden="true"><i></i><i></i><i></i></span> SAKHI SELF-HELP GROUP</div>
+      <h1 id="screen-heading" tabindex="-1">Your talking ledger<span>.</span></h1>
+      <p id="screen-subheading" lang="hi">बोलिए और अपना हिसाब सुनिए।</p>
+    </div>
+
+    <div class="workspace">
+      <section class="voice-card" aria-label="Voice assistant">
+        <div class="voice-top">
+          <span class="voice-label"><span class="sound-icon" aria-hidden="true">≋</span> Hindi voice</span>
+          <span class="mic-status" id="mic-status" role="status"><i></i> Mic off</span>
+        </div>
+        <div class="voice-center">
+          <div class="mic-wrap">
+            <div class="ring ring-outer"></div><div class="ring ring-inner"></div>
+            <button type="button" id="mic" class="mic" aria-label="Start listening" aria-pressed="false">
+              <span class="mic-drawing" aria-hidden="true"><i></i></span>
+            </button>
+          </div>
+          <div class="assistant-reply" id="prompt" lang="hi" aria-live="polite"></div>
+          <p class="mic-hint" id="mic-hint">Tap the microphone to begin</p>
+        </div>
+        <div class="transcript">
+          <span class="transcript-label">LAST HEARD</span>
+          <span id="heard" lang="hi" aria-live="off">—</span>
+        </div>
+      </section>
+
+      <section class="guide" aria-labelledby="guide-heading">
+        <div class="guide-heading"><h2 id="guide-heading">What to say</h2><span class="guide-icon" aria-hidden="true">“</span></div>
+        <div id="examples"></div>
+        <div id="attendance" hidden></div>
+        <p id="notice" class="notice" role="status" hidden></p>
+        <details id="demo">
+          <summary>Type a demo command</summary>
+          <form id="demo-form">
+            <label for="command" class="sr-only">Demo command</label>
+            <input id="command" name="command" placeholder="Hindi or Roman Hindi" autocomplete="off" required maxlength="300">
+            <button type="submit">Send</button>
+          </form>
+          <div class="demo-options" id="demo-options"></div>
+        </details>
+      </section>
+    </div>
+
+    <section class="ledger" aria-labelledby="ledger-heading">
+      <div class="ledger-heading">
+        <div><h2 id="ledger-heading">Group ledger</h2><p id="ledger-subtitle">Five sample members</p></div>
+        <div class="total" id="total" hidden><span>Meeting deposits</span><strong id="total-amount">₹0</strong></div>
+      </div>
+      <div class="table-frame">
+        <table>
+          <thead>
+            <tr><th scope="col">Member</th><th scope="col">Total savings</th><th scope="col">Loan left</th><th scope="col">Today’s entry</th></tr>
+          </thead>
+          <tbody id="ledger-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <footer><span>Bol Bahi</span><span lang="hi">अपना हिसाब, अपनी आवाज़।</span></footer>
+  <script type="module" src="./src/app.mjs"></script>
+</body>
+</html>
