@@ -33,5 +33,17 @@
     "id": "silence",
     "reference": "",
     "expected": {"outcome":"retry"}
+  },
+  {
+    "id": "bengali-savings-repayment",
+    "locale": "bn-IN",
+    "reference": "সুনীতা, ৫০ টাকা সঞ্চয়, দুশো টাকা কিস্তি",
+    "expected": {"outcome":"proposal","member":"sunita","values":{"saving":50,"repayment":200},"step":"confirm"}
+  },
+  {
+    "id": "bengali-missing-amount",
+    "locale": "bn-IN",
+    "reference": "পুনম, সঞ্চয়",
+    "expected": {"outcome":"clarify","field":"amount"}
   }
 ]

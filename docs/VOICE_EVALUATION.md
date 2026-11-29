@@ -4,7 +4,7 @@ Bol Bahi’s differentiator is that members can hear and dispute their own entri
 
 ## Compare transcripts with the existing ledger
 
-1. Open [the seven fictional cases](../eval/voice-cases.json). Record the reference utterances on a phone at meeting distance. Capture separate sets for quiet and background chatter. Leave the silence case as a short clip with no command.
+1. Open [the fictional Hindi and Bengali cases](../eval/voice-cases.json). Record the reference utterances on a phone at meeting distance. Capture separate sets for quiet and background chatter. Leave the silence case as a short clip with no command.
 2. Run the same clips through each candidate where possible. Save final transcript strings as a JSON object keyed by case ID. Use a separate file per provider and take. Store scratch clips and transcripts outside the repository. An empty string means the provider returned no speech. Omit a case entirely when it has not been run.
 
    ```json

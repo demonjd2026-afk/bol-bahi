@@ -1,3 +1,4 @@
+import { getLanguage, languages } from './languages.mjs';
 import { amount, clean, distance, kinds, paymentParts, tokens } from './words.mjs';
 
 export const members = [
@@ -12,13 +13,9 @@ const currency = new Intl.NumberFormat('en-IN');
 export const formatAmount = value => currency.format(value);
 export const localDate = (now = new Date()) =>
   [now.getFullYear(), now.getMonth() + 1, now.getDate()].join('-');
-const welcome = 'नमस्ते। बैठक के लिए कहिए, मीटिंग शुरू। अपना हिसाब सुनने के लिए, नाम के साथ कहिए, मेरा हिसाब बताओ।';
-const ready = 'अब अपना नाम और पैसा बोलिए।';
-const noise = 'आवाज़ साफ़ नहीं आई। एक एक करके बोलिए।';
-const skip = 'कोई बात नहीं, बाद में लिखेंगे।';
-const retry = 'ठीक है, फिर से बोलिए।';
-const needAmount = 'कितना रुपया?';
-const valueLabels = { saving: 'बचत', repayment: 'किस्त', loan: 'कर्ज़' };
+export const memberName = (member, language) => language.names[member.id] ?? member.name;
+const memberAliases = member => [...member.aliases, ...Object.values(languages)
+  .map(language => memberName(member, language).normalize('NFC'))];
 
 export const emptyLedger = () => ({ entries: [], reversals: [], meeting: null, pastMeetings: [] });
 
@@ -53,7 +50,7 @@ export const meetingLoans = data => activeEntries(data).reduce((sum, entry) =>
 
 function findMember(words) {
   const exact = words.flatMap((word, index) => members
-    .filter(member => member.aliases.includes(word))
+    .filter(member => memberAliases(member).includes(word))
     .map(member => ({ member, index })));
   if (exact.length === 1) {
     return { member: exact[0].member, rest: words.filter((_, index) => index !== exact[0].index) };
@@ -70,7 +67,7 @@ function findMember(words) {
   const name = words[nameIndex];
   const choices = members.map(member => ({
     member,
-    score: Math.min(...member.aliases.map(alias => distance(alias, name))),
+    score: Math.min(...memberAliases(member).map(alias => distance(alias, name))),
   })).sort((left, right) => left.score - right.score);
   return {
     choices: choices[0].score <= 3 ? choices.slice(0, 2).map(choice => choice.member) : [],
@@ -78,13 +75,13 @@ function findMember(words) {
   };
 }
 
-function amountsSpoken(values) {
+function amountsSpoken(values, language) {
   return kinds.filter(kind => values[kind] != null)
-    .map(kind => `${valueLabels[kind]} ${values[kind]} रुपये`).join(', ');
+    .map(kind => `${language.labels[kind]} ${language.money(values[kind])}`).join(', ');
 }
 
 export class LedgerFlow {
-  constructor(data, { save, now = () => new Date(), id = () => globalThis.crypto.randomUUID() }) {
+  constructor(data, { save, now = () => new Date(), id = () => globalThis.crypto.randomUUID(), locale }) {
     this.data = data;
     this.save = save;
     this.now = now;
@@ -92,13 +89,24 @@ export class LedgerFlow {
     this.screen = 'home';
     this.pending = null;
     this.failures = 0;
-    this.prompt = welcome;
+    this.language = getLanguage(locale);
+    this.pauseRequested = false;
+    this.prompt = this.language.welcome;
   }
 
   get phase() {
     if (this.screen === 'home') return this.pending?.step ?? 'home';
     if (this.data.meeting?.stage === 'attendance') return 'attendance';
     return this.pending?.step ?? this.data.meeting?.stage ?? 'entries';
+  }
+
+  setLanguage(locale) {
+    this.language = getLanguage(locale);
+    return this.interrupt();
+  }
+
+  name(member) {
+    return memberName(member, this.language);
   }
 
   say(prompt) {
@@ -117,7 +125,7 @@ export class LedgerFlow {
     this.pending = null;
     this.failures = 0;
     return this.say(this.data.meeting && this.data.meeting.stage !== 'closed'
-      ? 'बैठक चल रही है। जारी रखने के लिए कहिए, मीटिंग शुरू।' : welcome);
+      ? this.language.resume : this.language.welcome);
   }
 
   interrupt() {
@@ -126,8 +134,8 @@ export class LedgerFlow {
     if (this.screen === 'home') return this.home();
     if (this.phase === 'attendance') return this.callName();
     if (this.phase === 'reconciling') return this.say(this.countQuestion());
-    if (this.phase === 'entries') return this.say(ready);
-    return this.prompt;
+    if (this.phase === 'entries') return this.say(this.language.ready);
+    return this.receipt();
   }
 
   start() {
@@ -147,7 +155,7 @@ export class LedgerFlow {
   }
 
   callName() {
-    return this.say(`${this.attendanceMember.name} दीदी, हाज़िर हैं? जवाब दीजिए।`);
+    return this.say(this.language.rollCall(this.name(this.attendanceMember)));
   }
 
   attendance(present) {
@@ -156,32 +164,44 @@ export class LedgerFlow {
     const attendance = { ...meeting.attendance, [this.attendanceMember.id]: present };
     const last = Object.keys(attendance).length === members.length;
     this.store({ ...this.data, meeting: { ...meeting, attendance, stage: last ? 'entries' : 'attendance' } });
-    return last ? this.say(ready) : this.callName();
+    return last ? this.say(this.language.ready) : this.callName();
   }
 
-  fail(message = noise) {
+  fail(message = this.language.noise) {
     if (this.phase === 'attendance' || this.phase === 'closed') return null;
     if (this.screen === 'home' && !this.pending) return this.say(message);
     this.failures++;
     if (this.failures >= 2) {
       this.pending = null;
       this.failures = 0;
-      if (this.phase === 'reconciling') return this.say(`${skip} ${this.countQuestion()}`);
-      return this.say(this.screen === 'meeting' ? `${skip} ${ready}` : skip);
+      if (this.phase === 'reconciling') return this.say(`${this.language.skip} ${this.countQuestion()}`);
+      return this.say(this.screen === 'meeting' ? `${this.language.skip} ${this.language.ready}` : this.language.skip);
     }
     return this.say(this.pending?.question ? `${message} ${this.pending.question}` : message);
   }
 
   heard(text, confidence) {
+    this.pauseRequested = false;
     const words = text.length <= 300 ? clean(tokens(text)) : [];
     const inMeeting = this.screen === 'meeting' && this.phase !== 'closed';
     const includes = (...parts) => parts.every(word => words.includes(word));
     const only = (...parts) => words.length === 1 && parts.includes(words[0]);
     if (!words.length || (confidence != null && (!Number.isFinite(confidence) || confidence < 0.45))) return this.fail();
+    if (words.length === 2 && includes('home', 'go')) return this.home();
+    if (words.length === 2 && includes('microphone') && (includes('off') || includes('end'))) {
+      this.interrupt();
+      this.pauseRequested = true;
+      return this.say(this.language.paused);
+    }
+    if (only('help')) {
+      if (this.phase === 'home') return this.home();
+      const question = this.phase === 'entries' ? this.language.ready : this.prompt;
+      return this.say(this.pending?.question ?? question);
+    }
     if (inMeeting && words.length === 2 && includes('meeting', 'end')) return this.beginCount();
     if (this.phase === 'attendance') {
       const member = this.attendanceMember;
-      return words.includes('present') && words.every(word => word === 'present' || member.aliases.includes(word))
+      return words.includes('present') && words.every(word => word === 'present' || memberAliases(member).includes(word))
         ? this.attendance(true) : null;
     }
     if (this.phase === 'closed') return null;
@@ -196,13 +216,13 @@ export class LedgerFlow {
     if (this.phase === 'amount') {
       const value = amount(words.filter((word, index) =>
         word !== this.pending.kind || (index !== 0 && index !== words.length - 1)));
-      if (value === null) return this.fail(needAmount);
+      if (value === null) return this.fail(this.language.needAmount);
       return this.review(this.pending.member, { ...this.pending.values, [this.pending.kind]: value });
     }
     if (['confirm', 'approve', 'sure', 'duplicate'].includes(this.phase)) {
       if (only('no', 'wrong') || (words.length === 2 && includes('no', 'wrong'))) {
         this.pending = null;
-        return this.fail(retry);
+        return this.fail(this.language.retry);
       }
       if (this.phase === 'sure' && only('sure', 'yes')) {
         return this.askConfirmation(this.pending.member, this.pending.values);
@@ -219,15 +239,14 @@ export class LedgerFlow {
       if (words.length === 2 && includes('meeting', 'start')) return this.start();
       if (words.length === 2 && includes('meeting', 'last') && this.data.meeting?.stage === 'closed') {
         this.screen = 'meeting';
-        const cash = this.data.meeting.cash;
-        return this.say(cash ? this.closedSummary(cash) : 'पिछली बैठक पूरी है। गिनती दर्ज नहीं हुई।');
+        return this.receipt();
       }
       if (includes('account') && (includes('tell') || includes('my'))) {
         return this.identify(words.filter(word => !['my', 'account', 'tell'].includes(word)), 'lookup');
       }
-      return this.fail('कहिए, मीटिंग शुरू। या अपना नाम और कहिए, मेरा हिसाब बताओ।');
+      return this.fail(this.language.welcome);
     }
-    if (only('yes', 'approve', 'sure', 'repeat')) return this.say(ready);
+    if (only('yes', 'approve', 'sure', 'repeat')) return this.say(this.language.ready);
     if (!words.some(word => kinds.includes(word))) return this.fail();
     return this.identify(words, 'entry');
   }
@@ -236,8 +255,8 @@ export class LedgerFlow {
     const match = findMember(words);
     if (match.member) return this.withName(match.member, match.rest, action);
     const question = match.choices.length
-      ? `${match.choices.map(member => member.name).join(' या ')}?`
-      : 'नाम फिर से बोलिए।';
+      ? this.language.options(match.choices.map(member => this.name(member)))
+      : this.language.needName;
     this.pending = { step: 'name', ...match, action, question };
     return this.say(question);
   }
@@ -254,23 +273,24 @@ export class LedgerFlow {
     if (action === 'lookup') {
       if (rest.length) return this.fail();
       this.failures = 0;
-      const question = 'हिसाब निजी है। अकेले में या ईयरफ़ोन लगाकर कहिए, निजी। फिर हम आपका हिसाब सुनाएँगे।';
+      const question = this.language.private;
       this.pending = { step: 'private', member, question };
       return this.say(question);
     }
     const values = paymentParts(rest);
     if (!values) {
       this.pending = null;
-      return this.fail('नाम और रकम फिर से बोलिए।');
+      return this.fail(this.language.needEntry);
     }
     const missing = Object.keys(values).filter(kind => values[kind] === null);
     if (missing.length > 1) {
       this.pending = null;
-      return this.fail('रकम साफ़ नहीं आई। नाम और रकम फिर से बोलिए।');
+      return this.fail(this.language.unclearEntry);
     }
     if (missing.length) {
-      this.pending = { step: 'amount', member, values, kind: missing[0] };
-      return this.say(needAmount);
+      const question = this.language.needAmount;
+      this.pending = { step: 'amount', member, values, kind: missing[0], question };
+      return this.say(question);
     }
     return this.review(member, values);
   }
@@ -279,24 +299,22 @@ export class LedgerFlow {
     const current = balances(this.data)[member.id];
     this.pending = null;
     this.failures = 0;
-    const next = current.loan ? `अगली किस्त ${Math.min(current.loan, member.installment)} रुपये।` : 'अगली किस्त नहीं है।';
-    return this.say(`${member.name} दीदी, कुल बचत ${current.saving} रुपये। कर्ज़ बाकी ${current.loan} रुपये। ${next}`);
+    const next = Math.min(current.loan, member.installment);
+    return this.say(this.language.balance(this.name(member), current.saving, current.loan, next));
   }
 
   review(member, values, repeat = false) {
     if (!repeat && activeEntries(this.data).some(entry =>
       entry.meeting === this.data.meeting.id && entry.member === member.id &&
       kinds.every(kind => entry.values[kind] === values[kind]))) {
-      const question = `${member.name} दीदी, ${amountsSpoken(values)} पहले दर्ज हैं। नई रकम है तो कहिए, दोबारा। जवाब दीजिए।`;
+      const question = this.language.duplicate(this.name(member), amountsSpoken(values, this.language));
       this.pending = { step: 'duplicate', member, values, question };
       return this.say(question);
     }
     const current = balances(this.data)[member.id];
     if (values.saving > 1000 || values.repayment > current.loan) {
-      const reason = values.saving > 1000 ? 'बचत एक हज़ार से ज़्यादा है।' : '';
-      const over = values.repayment > current.loan
-        ? `किस्त कर्ज़ से ज़्यादा है। ${values.repayment - current.loan} रुपये अलग दर्ज होंगे।` : '';
-      const question = `${member.name} दीदी, ${amountsSpoken(values)}। ${reason} ${over} पक्का?`.replace(/ +/g, ' ');
+      const question = this.language.anomaly(this.name(member), amountsSpoken(values, this.language),
+        values.saving > 1000, Math.max(0, (values.repayment ?? 0) - current.loan));
       this.pending = { step: 'sure', member, values, question };
       return this.say(question);
     }
@@ -308,8 +326,8 @@ export class LedgerFlow {
     const saving = current.saving + (values.saving ?? 0);
     const loan = Math.max(0, current.loan - (values.repayment ?? 0));
     const question = values.loan
-      ? `${member.name} दीदी को ${values.loan} रुपये कर्ज़। सब मंज़ूर? सहमति हो तो बैठक चलाने वाली दीदी कहें, मंज़ूर। एक ही दीदी जवाब दें।`
-      : `${member.name} दीदी, ${amountsSpoken(values)} जमा। कुल बचत ${saving} रुपये। कर्ज़ बाकी ${loan} रुपये। सही है?`;
+      ? this.language.approve(this.name(member), values.loan)
+      : this.language.confirm(this.name(member), amountsSpoken(values, this.language), saving, loan);
     this.pending = { step: values.loan ? 'approve' : 'confirm', member, values, question };
     return this.say(question);
   }
@@ -325,12 +343,12 @@ export class LedgerFlow {
     this.store({ ...this.data, entries: [...this.data.entries, entry] });
     this.pending = null;
     this.failures = 0;
-    return this.say(`${member.name} दीदी का हिसाब लिख लिया। अगली दीदी, बोलिए।`);
+    return this.say(this.language.saved(this.name(member)));
   }
 
   undo() {
     const entry = activeEntries(this.data).findLast(item => item.meeting === this.data.meeting.id);
-    if (!entry) return this.say('इस बैठक में हटाने के लिए कोई हिसाब नहीं है।');
+    if (!entry) return this.say(this.language.noUndo);
     const reversal = { entry: entryId(entry, this.data.entries.indexOf(entry)), at: this.now().toISOString() };
     this.store({
       ...this.data, reversals: [...(this.data.reversals ?? []), reversal],
@@ -339,12 +357,11 @@ export class LedgerFlow {
     this.pending = null;
     this.failures = 0;
     const member = members.find(member => member.id === entry.member);
-    return this.say(`${member.name} दीदी का पिछला हिसाब हटाया। ${amountsSpoken(entry.values)}। ${ready}`);
+    return this.say(`${this.language.undo(this.name(member), amountsSpoken(entry.values, this.language))} ${this.language.ready}`);
   }
 
   countQuestion() {
-    const loans = meetingLoans(this.data);
-    return `आज कुल ${meetingTotal(this.data)} रुपये जमा हुए। ${loans ? `अलग से ${loans} रुपये कर्ज़ दिए गए। ` : ''}जमा वाला पैसा गिनिए और रकम बोलिए। अभी गिन नहीं सकते तो कहिए, बिना गिने।`;
+    return this.language.cashQuestion(meetingTotal(this.data), meetingLoans(this.data));
   }
 
   beginCount() {
@@ -356,13 +373,15 @@ export class LedgerFlow {
 
   reconcile(words) {
     const phrase = words.join(' ');
-    if (phrase === 'without count') return this.close(null);
+    if (phrase === 'without count' || (this.language.tag === 'bn-IN' && phrase === 'no count')) {
+      return this.close(null);
+    }
     if (phrase === 'repeat' || phrase === 'no' || phrase === 'wrong') return this.interrupt();
     if (this.phase === 'count-confirm' && phrase === 'yes') {
       const actual = this.pending.actual;
       const difference = actual - meetingTotal(this.data);
       if (difference === 0) return this.close(actual);
-      const question = `${Math.abs(difference)} रुपये ${difference < 0 ? 'कम' : 'ज़्यादा'} हैं। फिर से गिनकर रकम बोलिए, या कहिए, फ़र्क दर्ज करो।`;
+      const question = this.language.cashMismatch(difference);
       this.pending = { step: 'mismatch', actual, question };
       this.failures = 0;
       return this.say(question);
@@ -371,8 +390,8 @@ export class LedgerFlow {
     if (this.phase === 'count-confirm') return this.fail();
     const actual = amount(words.filter((word, index) =>
       word !== 'count' || (index !== 0 && index !== words.length - 1)), { allowZero: true });
-    if (actual === null) return this.fail('गिनी हुई रकम बोलिए।');
-    const question = `आपने ${actual} रुपये गिने। सही है?`;
+    if (actual === null) return this.fail(this.language.cashRetry);
+    const question = this.language.cashConfirm(actual);
     this.pending = { step: 'count-confirm', actual, question };
     return this.say(question);
   }
@@ -385,13 +404,11 @@ export class LedgerFlow {
     this.store({ ...this.data, meeting: { ...this.data.meeting, stage: 'closed', cash, closedAt: this.now().toISOString() } });
     this.pending = null;
     this.failures = 0;
-    return this.say(this.closedSummary(cash));
+    return this.receipt();
   }
 
-  closedSummary(cash) {
-    const outcome = cash.result === 'matched' ? 'गिनती हिसाब से मिली।'
-      : cash.result === 'unverified' ? 'गिनती दर्ज नहीं हुई।'
-        : `${Math.abs(cash.difference)} रुपये ${cash.difference < 0 ? 'कम' : 'ज़्यादा'} दर्ज किए।`;
-    return `इस बैठक में कुल ${cash.expected} रुपये जमा हुए। ${outcome} बैठक पूरी हुई।`;
+  receipt() {
+    const cash = this.data.meeting.cash;
+    return this.say(cash ? this.language.summary(cash) : this.language.archived);
   }
 }

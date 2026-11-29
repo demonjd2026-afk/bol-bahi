@@ -1,8 +1,12 @@
-import { activeEntries, balances, emptyLedger, entryId, formatAmount, LedgerFlow, localDate, meetingLoans, meetingTotal, members } from './ledger.mjs';
+import { getInterface } from './interface.mjs';
+import { activeEntries, balances, emptyLedger, entryId, LedgerFlow, localDate, meetingLoans, meetingTotal, members } from './ledger.mjs';
 import { openLedgerStorage, storageKey } from './storage.mjs';
 import { Voice } from './voice.mjs';
 
 const byId = id => document.getElementById(id);
+const localeKey = 'bol-bahi-voice-language';
+let locale;
+try { locale = localStorage.getItem(localeKey); } catch { /* Use Hindi by default. */ }
 let storage;
 try {
   storage = openLedgerStorage(localStorage, navigator.locks);
@@ -11,6 +15,7 @@ try {
 }
 
 const flow = new LedgerFlow(storage?.data ?? emptyLedger(), {
+  locale,
   save: data => {
     if (!storage) throw new Error('Ledger storage is unavailable');
     storage.save(data);
@@ -28,29 +33,10 @@ let busy = false;
 let demoActive = false;
 let currentStatus = 'off';
 
-const examples = {
-  home: [
-    ['मीटिंग शुरू', 'Start or resume the group meeting'],
-    ['मेरा हिसाब बताओ, सुनीता', 'Hear your balance in private'],
-  ],
-  attendance: [['हाज़िर', 'Answer when your name is called']],
-  entries: [
-    ['सुनीता, पचास रुपये बचत, दो सौ किस्त', 'Record savings and a repayment'],
-    ['गीता को पाँच हज़ार कर्ज़', 'Propose a loan for group approval'],
-    ['मीटिंग ख़त्म', 'Start the cash count'],
-  ],
-  name: [['सुनीता', 'Say your name clearly']],
-  amount: [['दो सौ', 'Repeat the amount']],
-  confirm: [['हाँ', 'Save the entry'], ['नहीं', 'Say the entry again']],
-  approve: [['मंज़ूर', 'Leader confirms after the group agrees'], ['गलत', 'Say the entry again']],
-  sure: [['पक्का', 'Read the entry back for confirmation'], ['नहीं', 'Say the entry again']],
-  duplicate: [['दोबारा', 'Only if this is a separate payment'], ['नहीं', 'Discard the proposed repeat']],
-  private: [['निजी', 'Use earphones or move somewhere private']],
-  reconciling: [['बिना गिने', 'Close without a verified count']],
-  'count-confirm': [['हाँ', 'Confirm the counted amount'], ['नहीं', 'Count again']],
-  mismatch: [['फ़र्क दर्ज करो', 'Close with the recorded difference']],
-  closed: [],
-};
+const languageSelect = byId('language');
+let ui = getInterface(flow.language.tag);
+let currency = new Intl.NumberFormat(flow.language.tag);
+let idleTimer;
 
 const showNotice = message => {
   notice.textContent = message;
@@ -75,16 +61,17 @@ const voice = new Voice({
 function renderStatus() {
   status.dataset.state = currentStatus;
   status.lastChild.textContent = {
-    off: demoActive ? ' डेमो · Demo' : ' माइक बंद · Mic off',
-    starting: ' माइक शुरू हो रहा है…',
-    listening: ' सुन रहे हैं · Listening',
-    speaking: ' बोल रहे हैं · Speaking',
+    off: demoActive ? ui.demo : ui.micOff,
+    starting: ui.starting,
+    listening: ui.listening,
+    speaking: ui.speaking,
   }[currentStatus];
   mic.setAttribute('aria-pressed', String(voice.enabled));
-  mic.setAttribute('aria-label', voice.enabled ? 'Pause microphone' : 'Start listening');
+  mic.setAttribute('aria-label', voice.enabled ? ui.micPause : ui.micStart);
   byId('mic-hint').textContent = voice.enabled
-    ? (currentStatus === 'speaking' ? 'आवाज़ पूरी होने दें।' : 'एक एक करके बोलिए।')
-    : 'बोलने के लिए माइक दबाइए।';
+    ? (currentStatus === 'speaking' ? ui.wait
+      : ui.oneAtATime)
+    : ui.tapMic;
 }
 
 function scheduleTimers() {
@@ -94,6 +81,9 @@ function scheduleTimers() {
       attendanceTimer = undefined;
       transition(() => flow.attendance(false));
     }, 5000);
+  }
+  if (voice.enabled && !idleTimer && flow.phase === 'closed') {
+    idleTimer = setTimeout(interrupt, 14000);
   }
   if (!demoActive && !replyTimer && flow.pending) {
     replyTimer = setTimeout(() => {
@@ -106,6 +96,8 @@ function scheduleTimers() {
 function clearTimers() {
   clearTimeout(attendanceTimer);
   clearTimeout(replyTimer);
+  clearTimeout(idleTimer);
+  idleTimer = undefined;
   attendanceTimer = undefined;
   replyTimer = undefined;
 }
@@ -132,7 +124,8 @@ async function transition(change) {
     clearTimers();
     render();
     if (flow.screen !== previous) byId('screen-heading').focus({ preventScroll: true });
-    if (flow.phase === 'closed') {
+    if (flow.pauseRequested) {
+      flow.pauseRequested = false;
       demoActive = false;
       voice.stop();
     }
@@ -165,7 +158,7 @@ function submitDemo(text) {
 }
 
 function rupees(number) {
-  return `₹${formatAmount(number)}`;
+  return `₹${currency.format(number)}`;
 }
 
 function element(tag, content, className) {
@@ -179,15 +172,15 @@ function renderLedger() {
   const today = localDate();
   const current = balances(flow.data);
   const active = activeEntries(flow.data);
-  const labels = { saving: 'बचत', repayment: 'किस्त', loan: 'कर्ज़' };
+  const labels = flow.language.labels;
   byId('ledger-rows').replaceChildren(...members.map((member, index) => {
     const row = element('tr');
     const person = element('td');
     const identity = element('div', null, 'member-cell');
     const avatar = element('span', member.label[0], `avatar avatar-${index}`);
     avatar.setAttribute('aria-hidden', 'true');
-    const name = element('span', member.name);
-    name.lang = 'hi';
+    const name = element('span', flow.name(member));
+    name.lang = flow.language.tag;
     identity.append(avatar, name);
     person.append(identity);
     const entries = active.filter(entry => entry.member === member.id && entry.day === today);
@@ -200,11 +193,11 @@ function renderLedger() {
     else if (entries.length) row.classList.add('confirmed');
     const left = element('td', rupees(current[member.id].loan));
     if (current[member.id].excess) {
-      left.append(element('small', `${rupees(current[member.id].excess)} अतिरिक्त`, 'excess'));
+      left.append(element('small', `${rupees(current[member.id].excess)} ${ui.excess}`, 'excess'));
     }
     const todayCell = element('td', todayText || '—');
-    todayCell.lang = 'hi';
-    if (pending) todayCell.append(element('small', 'पुष्टि बाकी', 'pending-label'));
+    todayCell.lang = flow.language.tag;
+    if (pending) todayCell.append(element('small', ui.pending, 'pending-label'));
     row.append(person, element('td', rupees(current[member.id].saving)), left,
       todayCell);
     return row;
@@ -214,7 +207,7 @@ function renderLedger() {
     if (entry.meeting !== flow.data.meeting.id || !reversed.has(entryId(entry, index))) return [];
     const member = members.find(person => person.id === entry.member);
     const values = Object.entries(entry.values).map(([kind, value]) => `${rupees(value)} ${labels[kind]}`);
-    return [element('li', `${member.name} · ${values.join(' · ')}`)];
+    return [element('li', `${flow.name(member)} · ${values.join(' · ')}`)];
   });
   byId('corrections').hidden = !corrections.length;
   byId('correction-items').replaceChildren(...corrections);
@@ -222,46 +215,44 @@ function renderLedger() {
 
 function renderGuide() {
   const phase = flow.phase;
-  const prompts = [...(examples[phase] ?? [])];
+  const prompts = [...(ui.examples[phase] ?? [])];
   if (phase === 'home' && flow.data.meeting?.stage === 'closed') {
-    prompts.push(['पिछली बैठक', 'Hear the previous meeting’s cash result']);
+    prompts.push(ui.previous);
   }
   const guide = byId('examples');
   const attendance = byId('attendance');
   const options = byId('demo-options');
-  byId('guide-heading').textContent = phase === 'attendance' ? 'हाज़िरी · Roll call'
-    : phase === 'closed' ? 'बैठक पूरी · Meeting complete'
-      : ['reconciling', 'count-confirm', 'mismatch'].includes(phase) ? 'पैसे की गिनती · Cash count'
-        : 'क्या बोलें · What to say';
+  byId('guide-heading').textContent = phase === 'attendance' ? ui.rollCall
+    : phase === 'closed' ? ui.closed
+      : ['reconciling', 'count-confirm', 'mismatch'].includes(phase) ? ui.cashCount
+        : ui.guide;
   guide.replaceChildren(...prompts.map(([text, explanation]) => {
     const card = element('div', null, 'example');
     const example = element('strong', `“${text}”`);
-    example.lang = 'hi';
+    example.lang = flow.language.tag;
     card.append(example, element('p', explanation));
     return card;
   }));
   const demoCommands = ['entries', 'reconciling', 'count-confirm', 'mismatch'].includes(phase)
-    ? [...prompts.map(([text]) => text), 'पिछला गलत है'] : prompts.map(([text]) => text);
+    ? [...prompts.map(([text]) => text), ui.undo] : prompts.map(([text]) => text);
   if (phase === 'name') {
     const choices = flow.pending.choices.length ? flow.pending.choices : members;
-    demoCommands.splice(0, demoCommands.length, ...choices.map(member => member.name));
+    demoCommands.splice(0, demoCommands.length, ...choices.map(member => flow.name(member)));
   }
-  if (phase === 'attendance') demoCommands.push('Skip member');
+  if (phase === 'attendance') demoCommands.push(ui.skipMember);
   options.replaceChildren(...demoCommands.map(text => {
     const button = element('button', text);
     button.type = 'button';
     button.dataset.command = text;
     return button;
   }));
-  byId('demo').hidden = phase === 'closed';
   attendance.hidden = flow.screen !== 'meeting';
   if (flow.screen === 'meeting') {
     attendance.replaceChildren(...members.map(member => {
       const answer = flow.data.meeting.attendance[member.id];
       const label = answer === true ? 'present' : answer === false ? 'absent'
         : phase === 'attendance' && flow.attendanceMember === member ? 'current' : 'waiting';
-      const statusLabel = { current: 'बुलाया', present: 'हाज़िर', absent: 'ग़ैरहाज़िर', waiting: 'बाकी' };
-      return element('span', `${member.name} · ${statusLabel[label]}`, `attendance-name ${label}`);
+      return element('span', `${flow.name(member)} · ${ui.attendance[label]}`, `attendance-name ${label}`);
     }));
   }
 }
@@ -269,13 +260,14 @@ function renderGuide() {
 function render() {
   const meeting = flow.screen === 'meeting';
   const heading = byId('screen-heading');
-  heading.replaceChildren(meeting ? 'समूह की बैठक' : 'बोलने वाली बही', element('span', '.'));
-  byId('screen-subheading').textContent = meeting ? 'एक एक करके बोलिए।' : 'अपना पैसा। अपना हिसाब। अपनी आवाज़।';
+  heading.replaceChildren(meeting ? ui.meeting : ui.home, element('span', '.'));
+  byId('screen-subheading').textContent = meeting ? ui.oneAtATime
+    : ui.tagline;
   byId('prompt').textContent = flow.prompt;
   byId('ledger').hidden = !meeting;
   byId('total-amount').textContent = rupees(meetingTotal(flow.data));
   const issued = meetingLoans(flow.data);
-  byId('loan-total').textContent = issued ? `कर्ज़ दिए · ${rupees(issued)}` : '';
+  byId('loan-total').textContent = issued ? `${ui.issued} · ${rupees(issued)}` : '';
   const cash = flow.data.meeting?.cash;
   const tally = byId('cash-count');
   tally.hidden = !meeting || (!cash && flow.phase !== 'mismatch');
@@ -284,9 +276,10 @@ function render() {
     const actual = cash ? cash.actual : flow.pending.actual;
     const difference = actual === null ? null : actual - expected;
     tally.dataset.result = difference === 0 ? 'matched' : 'review';
-    tally.textContent = difference === null ? 'गिनती दर्ज नहीं हुई · Cash unverified'
-      : `हिसाब ${rupees(expected)} · गिनती ${rupees(actual)} · ${difference === 0
-        ? 'गिनती मिली' : `${rupees(Math.abs(difference))} ${difference < 0 ? 'कम' : 'ज़्यादा'}`}`;
+    tally.textContent = difference === null ? ui.unverified
+      : `${ui.expected} ${rupees(expected)} · ${ui.counted} ${rupees(actual)} · ${difference === 0
+        ? ui.matched
+        : `${rupees(Math.abs(difference))} ${difference < 0 ? ui.short : ui.extra}`}`;
   }
   renderStatus();
   renderGuide();
@@ -302,11 +295,9 @@ mic.addEventListener('click', () => {
     interrupt();
     return;
   }
-  if (flow.phase === 'closed') {
-    flow.home();
-    render();
-  }
-  voice.start(flow.screen === 'meeting' ? flow.prompt : undefined);
+  flow.interrupt();
+  render();
+  voice.start(flow.prompt);
 });
 
 byId('home-link').addEventListener('click', () => {
@@ -327,7 +318,7 @@ byId('demo-form').addEventListener('submit', event => {
 byId('demo-options').addEventListener('click', event => {
   const button = event.target.closest('button[data-command]');
   if (!button || busy) return;
-  if (button.dataset.command === 'Skip member') {
+  if (button.dataset.command === ui.skipMember) {
     if (voice.enabled) interrupt();
     demoActive = true;
     transition(() => flow.attendance(false));
@@ -344,6 +335,30 @@ window.addEventListener('storage', event => {
 });
 
 document.addEventListener('visibilitychange', () => { if (document.hidden) interrupt(); });
+const speechTextNodes = document.querySelectorAll('main [lang="hi"]');
+function renderLanguage() {
+  const tag = flow.language.tag;
+  ui = getInterface(tag);
+  document.querySelector('main').lang = tag;
+  for (const node of speechTextNodes) node.lang = tag;
+  voice.locale = tag;
+  currency = new Intl.NumberFormat(tag);
+  languageSelect.value = tag;
+  for (const [id, text] of Object.entries(ui.text)) {
+    byId(id).textContent = text;
+  }
+  command.placeholder = ui.inputPlaceholder;
+}
+languageSelect.addEventListener('change', () => {
+  interrupt();
+  flow.setLanguage(languageSelect.value);
+  try { localStorage.setItem(localeKey, flow.language.tag); } catch { /* Still apply the choice. */ }
+  showNotice('');
+  renderLanguage();
+  render();
+});
+
 flow.home();
+renderLanguage();
 render();
 if (!storage || !navigator.locks) showNotice('बही उपलब्ध नहीं है। Check browser storage and use localhost or HTTPS.');

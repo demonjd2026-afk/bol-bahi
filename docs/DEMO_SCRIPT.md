@@ -15,3 +15,9 @@ Use a fresh Chrome profile with fictional balances. Enable a Hindi voice and reh
 5. Return to Home. Say **मेरा हिसाब बताओ, सुनीता**. Acknowledge private listening with **निजी**. Hear savings, outstanding debt and the next installment.
 
 Finish with the proposed pilot: 20 groups, about 250 women, three months. Measure the ability to state balances within ₹100 and the share of meetings where the independent cash count matches. No adoption or pilot results have been measured.
+
+## Show the language expansion
+
+After showing the ₹50 shortfall and correcting it in Hindi, switch to **বাংলা**, return Home, and use **আগের বৈঠক** to hear the same saved receipt in Bengali. Then ask **আমার হিসাব বলুন, সুনীতা**, followed by **ব্যক্তিগত** after moving away from the speaker or connecting earphones. The receipt comparison and balance come from the same saved entries. Rehearse both installed voices on the presentation device.
+
+For judging, open with a member checking her own money. Give the ₹50 shortfall a beat before the recount. Use the language switch to demonstrate that the same financial checks work across two languages. Show a short, authentic Wispr Flow development clip if the organizers ask for evidence.

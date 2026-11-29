@@ -198,3 +198,15 @@ footer { display: flex; justify-content: space-between; gap: 10px; margin-top: 2
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 .excess { display: block; font-size: .73rem; font-weight: 500; color: #765134; }
+
+.form-language select {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #d8cedf;
+  border-radius: 10px;
+  background: #fcfaf5;
+  color: #352157;
+  font: inherit;
+  font-weight: 650;
+}
+.form-language select:focus-visible { outline: 3px solid #8759bc; outline-offset: 3px; }

@@ -1,4 +1,4 @@
-const timings = { start: 4500, stop: 2000, restart: 160, echo: 500 };
+const timings = { start: 12000, stop: 2000, restart: 160, echo: 500 };
 
 export class Voice {
   constructor({ status, heard, partial, error }, browser = window, delays = timings) {
@@ -11,6 +11,7 @@ export class Voice {
     this.Utterance = browser.SpeechSynthesisUtterance;
     this.delays = delays;
     this.enabled = false;
+    this.locale = 'hi-IN';
     this.recognition = null;
     this.reply = null;
     this.restartTimer = null;
@@ -33,12 +34,13 @@ export class Voice {
       return;
     }
     this.enabled = true;
-    if (prompt) this.speak(prompt, () => {});
-    else this.listen();
+    this.intro = prompt;
+    this.listen();
   }
 
   stop() {
     this.enabled = false;
+    this.intro = null;
     this.cancelReply();
     clearTimeout(this.restartTimer);
     this.abortRecognition();
@@ -99,17 +101,22 @@ export class Voice {
       if (this.enabled) this.restartTimer = setTimeout(() => this.listen(), this.delays.echo);
     };
     const voices = this.synthesis?.getVoices() ?? [];
-    const hindi = voices.filter(voice => /^hi(?:[-_]|$)/i.test(voice.lang));
-    const message = 'हिंदी आवाज़ नहीं चली। Enable a Hindi voice or use the typed demo.';
-    if (!this.Utterance || !this.synthesis || (voices.length && !hindi.length)) {
+    const language = this.locale.split('-')[0];
+    const matching = voices.filter(voice => voice.lang.toLowerCase().split(/[-_]/)[0] === language);
+    const message = language === 'bn'
+      ? 'বাংলা কণ্ঠ চালু হয়নি। বাংলা কণ্ঠ যোগ করুন বা ডেমোতে লিখুন।'
+      : 'हिंदी आवाज़ नहीं चली। Enable a Hindi voice or use the typed demo.';
+    if (!this.Utterance || !this.synthesis || (voices.length && !matching.length)) {
       finish(message);
       return;
     }
     const utterance = new this.Utterance(reply.text);
-    utterance.lang = 'hi-IN';
+    utterance.lang = this.locale;
     utterance.rate = 0.8;
-    utterance.voice = hindi.find(voice => /female|lekha|swara|kalpana|google hindi/i.test(voice.name))
-      ?? hindi.find(voice => voice.lang.toLowerCase() === 'hi-in') ?? hindi[0] ?? null;
+    const exact = matching.filter(voice => voice.lang.toLowerCase() === this.locale.toLowerCase());
+    const candidates = exact.length ? exact : matching;
+    utterance.voice = candidates.find(voice => /female|lekha|swara|kalpana|google hindi/i.test(voice.name))
+      ?? candidates[0] ?? null;
     utterance.onend = () => {
       reply.playing = false;
       finish();
@@ -133,7 +140,7 @@ export class Voice {
     const session = { api };
     this.recognition = session;
     const current = () => this.recognition === session && !session.stopping && this.enabled && !this.reply;
-    api.lang = 'hi-IN';
+    api.lang = this.locale;
     api.continuous = true;
     api.interimResults = true;
     api.maxAlternatives = 1;
@@ -150,6 +157,12 @@ export class Voice {
       if (!current()) return;
       clearTimeout(session.timer);
       session.started = true;
+      if (this.intro) {
+        const greeting = this.intro;
+        this.intro = null;
+        this.speak(greeting, () => {});
+        return;
+      }
       this.status('listening');
     };
     api.onresult = event => {
@@ -170,7 +183,9 @@ export class Voice {
     };
     api.onerror = event => {
       if (['aborted', 'no-speech'].includes(event.error)) return;
-      const message = ['not-allowed', 'service-not-allowed'].includes(event.error)
+      const message = event.error === 'language-not-supported'
+        ? (this.locale === 'bn-IN' ? 'এই ব্রাউজার বাংলায় শুনতে পারছে না। ডেমোতে লিখে দেখুন।' : 'इस ब्राउज़र में हिंदी पहचान उपलब्ध नहीं है। Try the typed demo.')
+        : ['not-allowed', 'service-not-allowed'].includes(event.error)
         ? 'माइक की अनुमति दें। Allow the microphone and tap to retry.'
         : event.error === 'network'
           ? 'आवाज़ पहचानने में दिक्कत है। Check the connection or use the typed demo.'

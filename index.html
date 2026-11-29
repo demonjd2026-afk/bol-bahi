@@ -15,12 +15,15 @@
         <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
         <span><strong>Bol Bahi<span>.</span></strong><small lang="hi">बोल बही</small></span>
       </button>
-      <span class="local-label" lang="hi"><span aria-hidden="true"></span> नमूना समूह</span>
+      <label class="form-language">
+        <span class="sr-only">Voice language / भाषा / ভাষা</span>
+        <select id="language"><option value="hi-IN" lang="hi">हिन्दी</option><option value="bn-IN" lang="bn">বাংলা</option></select>
+      </label>
     </div>
   </header>
   <main>
     <div class="page-heading">
-      <div class="eyebrow" lang="hi"><span class="group-icon" aria-hidden="true"><i></i><i></i><i></i></span> सखी स्वयं सहायता समूह</div>
+      <div class="eyebrow" lang="hi"><span class="group-icon" aria-hidden="true"><i></i><i></i><i></i></span> <span id="group-name">सखी · नमूना समूह</span></div>
       <h1 id="screen-heading" tabindex="-1" lang="hi">बोलने वाली बही<span>.</span></h1>
       <p id="screen-subheading" lang="hi">अपना पैसा। अपना हिसाब। अपनी आवाज़।</p>
     </div>
@@ -28,7 +31,7 @@
     <div class="workspace">
       <section class="voice-card" aria-label="Voice assistant">
         <div class="voice-top">
-          <span class="voice-label" lang="hi"><span class="sound-icon" aria-hidden="true">≋</span> हिंदी आवाज़</span>
+          <span class="voice-label" lang="hi"><span class="sound-icon" aria-hidden="true">≋</span> <span id="language-name">हिंदी आवाज़</span></span>
           <span class="mic-status" id="mic-status" role="status"><i></i> Mic off</span>
         </div>
         <div class="voice-center">
@@ -42,7 +45,7 @@
           <p class="mic-hint" id="mic-hint" lang="hi">बोलने के लिए माइक दबाइए।</p>
         </div>
         <div class="transcript">
-          <span class="transcript-label" lang="hi">सुना गया</span>
+          <span class="transcript-label" id="heard-label" lang="hi">सुना गया</span>
           <span id="heard" lang="hi" aria-live="off">—</span>
         </div>
         <p id="notice" class="notice" role="status" hidden></p>
@@ -53,11 +56,11 @@
         <div id="examples"></div>
         <div id="attendance" hidden></div>
         <details id="demo">
-          <summary>Type a demo command</summary>
+          <summary id="demo-label">Type a demo command</summary>
           <form id="demo-form">
             <label for="command" class="sr-only">Demo command</label>
             <input id="command" name="command" placeholder="Hindi or Roman Hindi" autocomplete="off" required maxlength="300">
-            <button type="submit">Send</button>
+            <button type="submit" id="send">Send</button>
           </form>
           <div class="demo-options" id="demo-options"></div>
         </details>
@@ -67,19 +70,19 @@
     <section class="ledger" id="ledger" aria-labelledby="ledger-heading" hidden>
       <div class="ledger-heading">
         <div><h2 id="ledger-heading" lang="hi">समूह की बही</h2><p id="loan-total" lang="hi"></p></div>
-        <div class="total"><span lang="hi">बैठक में जमा</span><strong id="total-amount">₹0</strong></div>
+        <div class="total"><span id="deposit-label" lang="hi">बैठक में जमा</span><strong id="total-amount">₹0</strong></div>
       </div>
       <div id="cash-count" class="cash-count" lang="hi" role="status" hidden></div>
       <div class="table-frame">
         <table>
           <thead>
-            <tr lang="hi"><th scope="col">सदस्य</th><th scope="col">कुल बचत</th><th scope="col">बाकी कर्ज़</th><th scope="col">आज का हिसाब</th></tr>
+            <tr lang="hi"><th scope="col" id="member-label">सदस्य</th><th scope="col" id="saving-label">कुल बचत</th><th scope="col" id="loan-label">बाकी कर्ज़</th><th scope="col" id="today-label">आज का हिसाब</th></tr>
           </thead>
           <tbody id="ledger-rows"></tbody>
         </table>
       </div>
       <details id="corrections" lang="hi" hidden>
-        <summary>इस बैठक में हटाई गई रकम</summary>
+        <summary id="corrections-label">इस बैठक में हटाई गई रकम</summary>
         <ul id="correction-items"></ul>
       </details>
     </section>

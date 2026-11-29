@@ -107,3 +107,29 @@ test('normal recognition interruption reconnects without another tap', async () 
   voice.stop();
   sessions[1].onend();
 });
+
+test('selected language is used for the spoken greeting and both recognition sessions', async () => {
+  const { voice, sessions, playbacks, heard } = setup();
+  voice.locale = 'bn-IN';
+  // Simulate a browser with a Bengali voice alongside the default Hindi one.
+  voice.synthesis.getVoices = () => [{ lang: 'hi-IN', name: 'Lekha' }, { lang: 'bn-IN', name: 'Bengali' }];
+  voice.start('নমস্কার।');
+  const introductorySession = sessions[0];
+  assert.equal(introductorySession.lang, 'bn-IN');
+  introductorySession.onstart();
+  introductorySession.onresult(final('হ্যাঁ'));
+  assert.deepEqual(heard, []);
+  assert.equal(playbacks.length, 0);
+  introductorySession.onend();
+  assert.equal(playbacks[0].lang, 'bn-IN');
+  assert.equal(playbacks[0].voice.name, 'Bengali');
+  playbacks[0].onend();
+  await wait(10);
+  const liveSession = sessions[1];
+  assert.equal(liveSession.lang, 'bn-IN');
+  liveSession.onstart();
+  liveSession.onresult(final('বৈঠক শুরু'));
+  assert.deepEqual(heard, ['বৈঠক শুরু']);
+  voice.stop();
+  liveSession.onend();
+});

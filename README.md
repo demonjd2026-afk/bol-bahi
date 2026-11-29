@@ -2,7 +2,7 @@
 
 **Apna paisa. Apna hisaab. Apni awaaz.**
 
-Bol Bahi is a Hindi-first ledger for self-help groups. A member can hear a proposed entry and her new balance before confirming. The group can correct entries and check whether the deposits on record match the cash it counted. The demo starts with five fictional members.
+Bol Bahi is a voice-first ledger in Hindi and Bengali for self-help groups. A member can hear a proposed entry and her new balance before confirming. The group can correct entries and check whether the deposits on record match the cash it counted. The demo starts with five fictional members.
 
 ## Run from a fresh checkout
 
@@ -36,7 +36,7 @@ If port 8000 is in use, run `python3 -m http.server 8001 --bind 127.0.0.1` or th
 
 ## Try a complete meeting
 
-In a fresh browser profile, open **Type a demo command** for the quickest run. Use the suggested buttons or type the commands below. For live voice, tap the mic once, allow microphone access, and speak the same commands one at a time. Enable a Hindi system voice for spoken replies. Browser speech recognition may use the browser provider’s online service.
+In a fresh browser profile, open **Type a demo command** for the quickest run. Use the suggested buttons or type the commands below. For live voice, choose **हिन्दी** or **বাংলা**, tap the mic once, allow microphone access, and wait for the greeting. Speak one command at a time. Enable a system voice for the selected language. The walkthrough below uses Hindi or Roman Hindi. Browser speech recognition may use the browser provider’s online service.
 
 | Say or type | What to expect |
 | --- | --- |
@@ -48,6 +48,8 @@ In a fresh browser profile, open **Type a demo command** for the quickest run. U
 | `250`, then `Haan` | Confirm the recount and close with a matched receipt. |
 
 On Home, ask `Mera hisaab batao, Sunita`. Move somewhere private or connect earphones and say `Niji` to hear the balance. The [full demo script](docs/DEMO_SCRIPT.md) also covers group loan approval and corrections.
+
+For Bengali, start with **বৈঠক শুরু**, answer **হাজির**, then say **সুনীতা, পঞ্চাশ টাকা সঞ্চয়, দুশো টাকা কিস্তি** and **হ্যাঁ**. Say **বৈঠক শেষ** to count the cash. Say **मदद** or **সাহায্য** to hear the current instruction, **घर चलो** or **বাড়ি চলো** to return home, and **माइक बंद** or **মাইক বন্ধ** to stop listening. Changing the language clears any unconfirmed proposal and keeps saved entries.
 
 Saved data stays in the current browser profile and origin, including the port. Use a fresh profile for the original fictional figures. See [known limitations](docs/KNOWN_LIMITATIONS.md) for device and privacy constraints.
 

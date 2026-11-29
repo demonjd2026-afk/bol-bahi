@@ -1,3 +1,5 @@
+import { bengaliAliases, bengaliHundreds, bengaliNumbers } from './bengali.mjs';
+
 const hindiNumbers = `शून्य एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस बीस इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस बत्तीस तैंतीस चौंतीस पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस चालीस इकतालीस बयालीस तैंतालीस चवालीस पैंतालीस छियालीस सैंतालीस अड़तालीस उनचास पचास इक्यावन बावन तिरपन चौवन पचपन छप्पन सत्तावन अट्ठावन उनसठ साठ इकसठ बासठ तिरसठ चौंसठ पैंसठ छियासठ सड़सठ अड़सठ उनहत्तर सत्तर इकहत्तर बहत्तर तिहत्तर चौहत्तर पचहत्तर छिहत्तर सतहत्तर अठहत्तर उन्नासी अस्सी इक्यासी बयासी तिरासी चौरासी पचासी छियासी सत्तासी अट्ठासी नवासी नब्बे इक्यानवे बानवे तिरानवे चौरानवे पचानवे छियानवे सत्तानवे अट्ठानवे निन्यानवे`.split(' ');
 const romanNumbers = `zero ek do teen chaar paanch chhe saat aath nau das gyarah barah terah chaudah pandrah solah satrah atharah unnees bees ikkees baees teis chaubees pachchees chhabbees sattais atthais untees tees iktees battees taintees chauntees paintees chhattees saintees adtees untalees chalees iktalees bayalees taintalees chavalees paintalees chhiyalees saintalees adtalees unchaas pachaas ikyavan bavan tirpan chauvan pachpan chhappan sattavan atthavan unsath saath iksath baasath tirsath chaunsath painsath chhiyasath sadsath adsath unhattar sattar ikhattar bahattar tihattar chauhattar pachhattar chhihattar satahattar athahattar unasi assi ikyasi bayasi tirasi chaurasi pachasi chhiyasi sattasi atthasi navasi nabbe ikyanve baanve tiranve chauranve pachanve chhiyanve sattanve atthanve ninyanve`.split(' ');
 const numbers = new Map(hindiNumbers.map((word, value) => [word, value]));
@@ -9,6 +11,8 @@ for (const [value, aliases] of [
 ]) {
   for (const word of aliases.split(' ')) numbers.set(word, value);
 }
+
+for (const [word, value] of bengaliNumbers) numbers.set(word.normalize('NFC'), value);
 
 const aliases = {
   saving: 'saving savings bachat बचत जमा jama jamaa',
@@ -40,22 +44,29 @@ const aliases = {
   onehalf: 'dedh डेढ़ डेढ',
   twohalf: 'dhai ढाई',
   and: 'aur और and',
+  home: 'ghar घर home',
+  go: 'chalo चलो चलिए go',
+  microphone: 'mic mike माइक microphone',
+  off: 'off',
+  help: 'madad मदद help',
   filler: 'rs rupee rupees rupaya rupaye rupaiye rupay रुपया रुपये रुपए रूपए रूपये ko को ki की ka का ke के didi दीदी hai है hain हैं ji जी hoon हूँ हूं main मैं karo करो',
 };
 const canonical = new Map(Object.entries(aliases).flatMap(([key, words]) =>
-  words.split(' ').map(word => [word.normalize('NFC'), key])
+  `${words} ${bengaliAliases[key] ?? ''}`.trim().split(' ').map(word => [word.normalize('NFC'), key])
 ));
 
 export function tokens(text) {
   const normalized = text.normalize('NFC').toLowerCase()
-    .replace(/[०-९]/g, digit => String(digit.charCodeAt(0) - 0x966))
+    .replace(/[०-९০-৯]/g, digit => String(digit.charCodeAt(0) - (digit < '০' ? 0x966 : 0x9e6)))
     .replace(/[−–]/g, '-')
     .replace(/([+-])\s+(?=\d)/g, '$1')
     .replace(/\d+(?:,\d+)+/g, group =>
       /^(?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})$/.test(group)
         ? group.replaceAll(',', '') : group);
   return (normalized.match(/[+-]?\d+(?:\.\d+)?|[\p{L}\p{M}]+/gu) ?? [])
-    .map(word => canonical.get(word) ?? word);
+    .flatMap(word => bengaliHundreds.has(word)
+      ? [bengaliHundreds.get(word), 'hundred']
+      : [canonical.get(word) ?? word]);
 }
 
 export function amount(words, { allowZero = false } = {}) {

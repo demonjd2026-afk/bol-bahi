@@ -161,3 +161,61 @@ test('interruption and refresh discard pending money and cash confirmations', ()
   fresh.heard('haan');
   assert.equal(fresh.data.meeting.cash, undefined);
 });
+
+test('Bengali routes an entire meeting through the shared ledger', () => {
+  const { flow, saved } = session();
+  flow.setLanguage('bn-IN');
+  assert.match(flow.heard('বৈঠক শুরু'), /সুনীতা.*হাজির/);
+  for (const name of ['সুনীতা', 'সবিতা', 'গীতা', 'রেখা', 'পুনম']) flow.heard(`${name} হাজির`);
+  assert.equal(flow.phase, 'entries');
+
+  const readback = flow.heard('সুনীতা, পঞ্চাশ টাকা সঞ্চয়, দুই শত টাকা কিস্তি');
+  assert.match(readback, /মোট সঞ্চয় 9400.*ঋণ বাকি 1800/);
+  assert.equal(flow.heard('সাহায্য'), readback);
+  assert.equal(saved().entries.length, 0);
+  flow.heard('হ্যাঁ');
+
+  assert.match(flow.heard('গীতা, পাঁচ হাজার টাকা ঋণ'), /5000.*মঞ্জুর/);
+  flow.heard('হ্যাঁ');
+  assert.equal(saved().entries.length, 1);
+  flow.heard('মঞ্জুর');
+  assert.equal(meetingLoans(saved()), 5000);
+  assert.match(flow.heard('আগের ভুল'), /গীতা.*5000/);
+  assert.equal(meetingLoans(saved()), 0);
+
+  assert.match(flow.heard('বৈঠক শেষ'), /250 টাকা জমা/);
+  flow.heard('২০০ টাকা গুনেছি');
+  assert.match(flow.heard('হ্যাঁ'), /50 টাকা কম/);
+  flow.heard('দুই শত পঞ্চাশ টাকা গুনেছি');
+  assert.match(flow.heard('হ্যাঁ'), /হিসাবের সঙ্গে মিলেছে/);
+  assert.equal(saved().meeting.cash.difference, 0);
+
+  flow.heard('বাড়ি চলো');
+  assert.equal(flow.screen, 'home');
+  const privatePrompt = flow.heard('আমার হিসাব বলুন, সুনীতা');
+  assert.match(privatePrompt, /ইয়ারফোন/);
+  assert.doesNotMatch(privatePrompt, /9400/);
+  assert.match(flow.heard('ব্যক্তিগত'), /9400.*1800.*পরের কিস্তি 200/);
+  assert.doesNotMatch(flow.heard('সাহায্য'), /9400/);
+});
+
+test('switching language or turning the mic off clears unconfirmed money', () => {
+  const { flow, saved } = meeting();
+  flow.heard('Sunita 50 bachat');
+  assert.match(flow.setLanguage('bn-IN'), /আপনার নাম/);
+  flow.heard('হ্যাঁ');
+  assert.equal(saved().entries.length, 0);
+  flow.heard('সুনীতা, ৫০ টাকা সঞ্চয়');
+  assert.match(flow.heard('মাইক বন্ধ'), /মাইক বন্ধ/);
+  assert.equal(flow.pauseRequested, true);
+  flow.heard('হ্যাঁ');
+  assert.equal(flow.pauseRequested, false);
+  assert.equal(saved().entries.length, 0);
+});
+
+test('Bengali digits, common fractional expressions and invalid values are distinct', () => {
+  for (const [text, expected] of [
+    ['দেড় হাজার', 1500], ['আড়াই শো', 250], ['১,২০,০০০', 120000],
+    ['দুইশো', 200], ['-৫০', null], ['২,৫', null],
+  ]) assert.equal(amount(tokens(text)), expected, text);
+});

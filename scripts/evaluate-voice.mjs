@@ -5,13 +5,13 @@ import { emptyLedger, LedgerFlow } from '../src/ledger.mjs';
 const clarificationSteps = new Set(['name', 'amount']);
 const proposalSteps = new Set(['confirm', 'approve', 'sure', 'duplicate']);
 
-function classify(transcript) {
+function classify(transcript, locale) {
   const data = {
     ...emptyLedger(),
     meeting: { id: 'evaluation', stage: 'entries', attendance: {} },
   };
   // Each utterance starts from a fresh fictional meeting held entirely in memory.
-  const flow = new LedgerFlow(data, { save: () => {} });
+  const flow = new LedgerFlow(data, { locale, save: () => {} });
   flow.heard('Meeting shuru');
   flow.heard(transcript);
   if (clarificationSteps.has(flow.phase)) return { outcome: 'clarify', field: flow.phase };
@@ -48,12 +48,12 @@ try {
   let scored = 0;
   let wrongActions = 0;
   console.log(resultsPath ? 'Supplied transcripts' : 'Synthetic reference text (no audio or provider tested)');
-  for (const { id, reference, expected } of cases) {
+  for (const { id, locale, reference, expected } of cases) {
     if (results && !Object.hasOwn(results, id)) {
       console.log(`SKIP ${id}`);
       continue;
     }
-    const actual = classify(results ? results[id] : reference);
+    const actual = classify(results ? results[id] : reference, locale);
     const match = isDeepStrictEqual(actual, expected);
     scored++;
     if (match) passed++;
