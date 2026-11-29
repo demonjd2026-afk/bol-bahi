@@ -1,0 +1,8 @@
+# Known limitations
+
+- **Device validation pending.** Chrome with Hindi recognition and a Hindi voice is the intended demo setup. System voices vary. A female Hindi voice is preferred when the browser exposes one. Offline speech, specific dialect accuracy, acoustic echo suppression and uninterrupted sessions are unverified.
+- **Shared device.** Spoken replies may come from anyone nearby. Earphones or a private place reduce accidental disclosure. The app has no user authentication, private audio routing, quorum detection or access controls. Only the in-app Home lookup is implemented.
+- **Storage.** Records are local to one origin and browser profile. Clearing site data removes them. There is no backup, synchronization, encryption at rest by the app, tamper evidence or reporting integration. Entries deleted by the original prototype cannot be recovered by migration.
+- **Ledger scope.** The fictional group has preset installments and no due-date or interest schedule. Cash closure covers deposits, with payouts tracked separately. Prior closure snapshots are retained locally. The UI opens the latest closed meeting before a new one replaces it.
+- **Language.** Common Hindi words, Roman Hindi and mixed financial vocabulary are supported by deterministic rules. Overlapping speech, unfamiliar digits or grammar, and background voices can cause a retry. Exact repeat detection does not detect every form of duplicate.
+- **Readiness.** A real phone rehearsal, low-literacy usability pilot, formal accessibility review and a consent and data-retention design are pending. A participant-specific cutoff, challenge fit and submission checklist remain unverified.

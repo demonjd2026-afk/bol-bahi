@@ -18,6 +18,10 @@ Proposed first pilot: three months, 20 groups in one block, roughly 250 women. M
 
 The static demo has no app-server or paid API dependency. Scaling to real financial records would require consent, security and recovery controls, field-tested recognition, and confirmed data export/interoperability needs. Browser voice availability and data processing depend on the platform.
 
+## Voice and AI evidence
+
+Wispr Flow can dictate a development prompt or enter a fictional utterance into the demo field. Document actual use. For the app’s native voice path, compare browser speech with local Whisper and OpenAI transcription before making an accuracy claim. The [voice evaluation guide](VOICE_EVALUATION.md) defines exact member, amount and clarification checks and separates synthetic evidence from microphone tests.
+
 ## Judge questions
 
 - **Why voice?** The participant hears her own money and can correct it during the same meeting.

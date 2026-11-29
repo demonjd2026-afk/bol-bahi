@@ -148,7 +148,7 @@ summary { color: #65458b; font-size: .875rem; font-weight: 750; cursor: pointer;
 #demo-form button { background: var(--purple); color: white; border: 0; border-radius: 8px; padding: 6px 13px; }
 .demo-options { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
 .demo-options button { text-align: start; min-height: 44px; background: #f7f4fa; color: #52336f; border: 1px solid #e2d8eb; border-radius: 8px; padding: 5px 9px; font-size: .875rem; }
-.notice { margin-top: 10px; color: #772f27; font-size: .875rem; }
+.notice { margin-top: 10px; padding: 9px 11px; color: #fff4e7; background: #723f41; border-radius: 9px; font-size: .875rem; }
 #attendance { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 12px; }
 .attendance-name { background: #f3eff5; color: #665975; padding: 3px 7px; border-radius: 7px; font-size: .8125rem; }
 .attendance-name.present { background: #e5f4e9; color: #285c40; }
@@ -168,6 +168,8 @@ th, td { padding: 10px 18px; }
 thead { background: #f2edf6; color: #56465e; font-size: .8125rem; }
 tbody tr { border-top: 1px solid #ede8ee; }
 tbody tr.confirmed { background: #e9f6e9; }
+tbody tr.pending { background: #fff2df; }
+.pending-label { display: block; color: #674616; font-weight: 650; }
 tbody td:nth-child(2), tbody td:nth-child(3) { font-weight: 650; white-space: nowrap; }
 tbody td:last-child { color: #675b72; }
 tbody tr.confirmed td:last-child { color: #215631; font-weight: 650; }

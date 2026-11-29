@@ -1,4 +1,4 @@
-const timings = { start: 4500, stop: 2000, restart: 160, echo: 300 };
+const timings = { start: 4500, stop: 2000, restart: 160, echo: 500 };
 
 export class Voice {
   constructor({ status, heard, partial, error }, browser = window, delays = timings) {

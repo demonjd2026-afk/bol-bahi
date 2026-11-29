@@ -147,7 +147,7 @@ export class LedgerFlow {
   }
 
   callName() {
-    return this.say(`${this.attendanceMember.name} दीदी, हाज़िर हैं?`);
+    return this.say(`${this.attendanceMember.name} दीदी, हाज़िर हैं? जवाब दीजिए।`);
   }
 
   attendance(present) {
@@ -254,7 +254,7 @@ export class LedgerFlow {
     if (action === 'lookup') {
       if (rest.length) return this.fail();
       this.failures = 0;
-      const question = 'हिसाब निजी है। अकेले में या ईयरफ़ोन लगाकर कहिए, निजी।';
+      const question = 'हिसाब निजी है। अकेले में या ईयरफ़ोन लगाकर कहिए, निजी। फिर हम आपका हिसाब सुनाएँगे।';
       this.pending = { step: 'private', member, question };
       return this.say(question);
     }
@@ -287,7 +287,7 @@ export class LedgerFlow {
     if (!repeat && activeEntries(this.data).some(entry =>
       entry.meeting === this.data.meeting.id && entry.member === member.id &&
       kinds.every(kind => entry.values[kind] === values[kind]))) {
-      const question = `${member.name} दीदी, ${amountsSpoken(values)} पहले दर्ज हैं। नई रकम है तो कहिए, दोबारा।`;
+      const question = `${member.name} दीदी, ${amountsSpoken(values)} पहले दर्ज हैं। नई रकम है तो कहिए, दोबारा। जवाब दीजिए।`;
       this.pending = { step: 'duplicate', member, values, question };
       return this.say(question);
     }
@@ -308,7 +308,7 @@ export class LedgerFlow {
     const saving = current.saving + (values.saving ?? 0);
     const loan = Math.max(0, current.loan - (values.repayment ?? 0));
     const question = values.loan
-      ? `${member.name} दीदी को ${values.loan} रुपये कर्ज़। सब मंज़ूर? सहमति हो तो बैठक चलाने वाली दीदी कहें, मंज़ूर।`
+      ? `${member.name} दीदी को ${values.loan} रुपये कर्ज़। सब मंज़ूर? सहमति हो तो बैठक चलाने वाली दीदी कहें, मंज़ूर। एक ही दीदी जवाब दें।`
       : `${member.name} दीदी, ${amountsSpoken(values)} जमा। कुल बचत ${saving} रुपये। कर्ज़ बाकी ${loan} रुपये। सही है?`;
     this.pending = { step: values.loan ? 'approve' : 'confirm', member, values, question };
     return this.say(question);
@@ -369,7 +369,8 @@ export class LedgerFlow {
     }
     if (this.phase === 'mismatch' && phrase === 'difference note') return this.close(this.pending.actual);
     if (this.phase === 'count-confirm') return this.fail();
-    const actual = amount(words.filter(word => word !== 'count'), { allowZero: true });
+    const actual = amount(words.filter((word, index) =>
+      word !== 'count' || (index !== 0 && index !== words.length - 1)), { allowZero: true });
     if (actual === null) return this.fail('गिनी हुई रकम बोलिए।');
     const question = `आपने ${actual} रुपये गिने। सही है?`;
     this.pending = { step: 'count-confirm', actual, question };

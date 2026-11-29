@@ -195,13 +195,16 @@ function renderLedger() {
       const total = entries.reduce((sum, entry) => sum + (entry.values[kind] ?? 0), 0);
       return total ? `${rupees(total)} ${labels[kind]}` : '';
     }).filter(Boolean).join(' · ');
-    if (entries.length) row.classList.add('confirmed');
+    const pending = flow.pending?.member === member;
+    if (pending) row.classList.add('pending');
+    else if (entries.length) row.classList.add('confirmed');
     const left = element('td', rupees(current[member.id].loan));
     if (current[member.id].excess) {
       left.append(element('small', `${rupees(current[member.id].excess)} अतिरिक्त`, 'excess'));
     }
     const todayCell = element('td', todayText || '—');
     todayCell.lang = 'hi';
+    if (pending) todayCell.append(element('small', 'पुष्टि बाकी', 'pending-label'));
     row.append(person, element('td', rupees(current[member.id].saving)), left,
       todayCell);
     return row;
@@ -316,13 +319,14 @@ byId('home-link').addEventListener('click', () => {
 
 byId('demo-form').addEventListener('submit', event => {
   event.preventDefault();
+  if (busy) return;
   submitDemo(command.value);
   command.value = '';
 });
 
 byId('demo-options').addEventListener('click', event => {
   const button = event.target.closest('button[data-command]');
-  if (!button) return;
+  if (!button || busy) return;
   if (button.dataset.command === 'Skip member') {
     if (voice.enabled) interrupt();
     demoActive = true;

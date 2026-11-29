@@ -1,0 +1,37 @@
+[
+  {
+    "id": "mixed-savings-repayment",
+    "reference": "सुनीता, पचास रुपये saving, दो सौ installment",
+    "expected": {"outcome":"proposal","member":"sunita","values":{"saving":50,"repayment":200},"step":"confirm"}
+  },
+  {
+    "id": "new-loan",
+    "reference": "Geeta ko paanch hazaar karz",
+    "expected": {"outcome":"proposal","member":"geeta","values":{"loan":5000},"step":"approve"}
+  },
+  {
+    "id": "fractional-number",
+    "reference": "रेखा, डेढ़ हज़ार बचत",
+    "expected": {"outcome":"proposal","member":"rekha","values":{"saving":1500},"step":"sure"}
+  },
+  {
+    "id": "similar-name",
+    "reference": "Sunta, pachas jama",
+    "expected": {"outcome":"clarify","field":"name"}
+  },
+  {
+    "id": "missing-amount",
+    "reference": "पूनम, बचत",
+    "expected": {"outcome":"clarify","field":"amount"}
+  },
+  {
+    "id": "overpayment",
+    "reference": "पूनम 1,000 वापस",
+    "expected": {"outcome":"proposal","member":"poonam","values":{"repayment":1000},"step":"sure"}
+  },
+  {
+    "id": "silence",
+    "reference": "",
+    "expected": {"outcome":"retry"}
+  }
+]
