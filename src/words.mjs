@@ -27,6 +27,12 @@ const aliases = {
   approve: 'manzoor manjur manzur मंज़ूर मंजूर मंज़ूर approved',
   sure: 'pakka पक्का',
   last: 'pichla pichhla पिछला पिछली last',
+  repeat: 'dobara दुबारा दोबारा repeat',
+  private: 'akele akeli अकेले अकेली niji निजी',
+  count: 'gina गिना गिने gine गिनी counted',
+  difference: 'farak fark फ़र्क फर्क अंतर difference',
+  note: 'darj दर्ज note',
+  without: 'bina बिना without',
   hundred: 'sau so सौ hundred',
   thousand: 'hazaar hajar hazar हजार हज़ार हज़ार thousand',
   lakh: 'lakh lac लाख',
@@ -34,7 +40,7 @@ const aliases = {
   onehalf: 'dedh डेढ़ डेढ',
   twohalf: 'dhai ढाई',
   and: 'aur और and',
-  filler: 'rs rs. rupee rupees rupaya rupaye rupaiye rupay रुपया रुपये रुपए रूपए रूपये ko को ki की ka का ke के didi दीदी hai है ji जी',
+  filler: 'rs rupee rupees rupaya rupaye rupaiye rupay रुपया रुपये रुपए रूपए रूपये ko को ki की ka का ke के didi दीदी hai है hain हैं ji जी hoon हूँ हूं main मैं karo करो',
 };
 const canonical = new Map(Object.entries(aliases).flatMap(([key, words]) =>
   words.split(' ').map(word => [word.normalize('NFC'), key])
@@ -43,14 +49,19 @@ const canonical = new Map(Object.entries(aliases).flatMap(([key, words]) =>
 export function tokens(text) {
   const normalized = text.normalize('NFC').toLowerCase()
     .replace(/[०-९]/g, digit => String(digit.charCodeAt(0) - 0x966))
-    .replace(/(?<=\d),(?=\d)/g, '');
+    .replace(/[−–]/g, '-')
+    .replace(/([+-])\s+(?=\d)/g, '$1')
+    .replace(/\d+(?:,\d+)+/g, group =>
+      /^(?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})$/.test(group)
+        ? group.replaceAll(',', '') : group);
   return (normalized.match(/[+-]?\d+(?:\.\d+)?|[\p{L}\p{M}]+/gu) ?? [])
-    .slice(0, 100).map(word => canonical.get(word) ?? word);
+    .map(word => canonical.get(word) ?? word);
 }
 
-export function amount(words) {
+export function amount(words, { allowZero = false } = {}) {
   const parts = words.filter(word => word !== 'filler');
   if (!parts.length) return null;
+  if (allowZero && parts.length === 1 && (numbers.get(parts[0]) === 0 || /^0+$/.test(parts[0]))) return 0;
   const scales = { hundred: 100, thousand: 1000, lakh: 100000 };
   const fractions = { half: 0.5, onehalf: 1.5, twohalf: 2.5 };
   let total = 0;
@@ -59,14 +70,14 @@ export function amount(words) {
   let limit = Infinity;
   let hundreds = false;
   for (const word of parts) {
-    const value = numbers.get(word) ?? fractions[word] ??
+    const value = numbers.get(word) ?? (Object.hasOwn(fractions, word) ? fractions[word] : null) ??
       (/^[+-]?\d+(?:\.\d+)?$/.test(word) ? Number(word) : null);
     if (value !== null) {
       if (current !== null || value <= 0 || value >= limit || (hundreds && value >= 100)) return null;
       current = value;
       continue;
     }
-    const scale = scales[word];
+    const scale = Object.hasOwn(scales, word) ? scales[word] : null;
     if (!scale || scale >= limit || (current !== null && current >= 100)) return null;
     if (scale === 100) {
       if (hundreds) return null;

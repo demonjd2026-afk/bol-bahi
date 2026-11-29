@@ -15,20 +15,20 @@
         <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
         <span><strong>Bol Bahi<span>.</span></strong><small lang="hi">बोल बही</small></span>
       </button>
-      <span class="local-label"><span aria-hidden="true"></span> Saved on this device</span>
+      <span class="local-label" lang="hi"><span aria-hidden="true"></span> नमूना समूह</span>
     </div>
   </header>
   <main>
     <div class="page-heading">
-      <div class="eyebrow"><span class="group-icon" aria-hidden="true"><i></i><i></i><i></i></span> SAKHI SELF-HELP GROUP</div>
-      <h1 id="screen-heading" tabindex="-1">Your talking ledger<span>.</span></h1>
-      <p id="screen-subheading" lang="hi">बोलिए और अपना हिसाब सुनिए।</p>
+      <div class="eyebrow" lang="hi"><span class="group-icon" aria-hidden="true"><i></i><i></i><i></i></span> सखी स्वयं सहायता समूह</div>
+      <h1 id="screen-heading" tabindex="-1" lang="hi">बोलने वाली बही<span>.</span></h1>
+      <p id="screen-subheading" lang="hi">अपना पैसा। अपना हिसाब। अपनी आवाज़।</p>
     </div>
 
     <div class="workspace">
       <section class="voice-card" aria-label="Voice assistant">
         <div class="voice-top">
-          <span class="voice-label"><span class="sound-icon" aria-hidden="true">≋</span> Hindi voice</span>
+          <span class="voice-label" lang="hi"><span class="sound-icon" aria-hidden="true">≋</span> हिंदी आवाज़</span>
           <span class="mic-status" id="mic-status" role="status"><i></i> Mic off</span>
         </div>
         <div class="voice-center">
@@ -39,10 +39,10 @@
             </button>
           </div>
           <div class="assistant-reply" id="prompt" lang="hi" aria-live="polite"></div>
-          <p class="mic-hint" id="mic-hint">Tap the microphone to begin</p>
+          <p class="mic-hint" id="mic-hint" lang="hi">बोलने के लिए माइक दबाइए।</p>
         </div>
         <div class="transcript">
-          <span class="transcript-label">LAST HEARD</span>
+          <span class="transcript-label" lang="hi">सुना गया</span>
           <span id="heard" lang="hi" aria-live="off">—</span>
         </div>
       </section>
@@ -64,22 +64,26 @@
       </section>
     </div>
 
-    <section class="ledger" aria-labelledby="ledger-heading">
+    <section class="ledger" id="ledger" aria-labelledby="ledger-heading" hidden>
       <div class="ledger-heading">
-        <div><h2 id="ledger-heading">Group ledger</h2><p id="ledger-subtitle">Five sample members</p></div>
-        <div class="total" id="total" hidden><span>Meeting deposits</span><strong id="total-amount">₹0</strong></div>
+        <div><h2 id="ledger-heading" lang="hi">समूह की बही</h2><p id="loan-total" lang="hi"></p></div>
+        <div class="total"><span lang="hi">बैठक में जमा</span><strong id="total-amount">₹0</strong></div>
       </div>
+      <div id="cash-count" class="cash-count" lang="hi" role="status" hidden></div>
       <div class="table-frame">
         <table>
           <thead>
-            <tr><th scope="col">Member</th><th scope="col">Total savings</th><th scope="col">Loan left</th><th scope="col">Today’s entry</th></tr>
+            <tr lang="hi"><th scope="col">सदस्य</th><th scope="col">कुल बचत</th><th scope="col">बाकी कर्ज़</th><th scope="col">आज का हिसाब</th></tr>
           </thead>
           <tbody id="ledger-rows"></tbody>
         </table>
       </div>
+      <details id="corrections" lang="hi" hidden>
+        <summary>इस बैठक में हटाई गई रकम</summary>
+        <ul id="correction-items"></ul>
+      </details>
     </section>
   </main>
-  <footer><span>Bol Bahi</span><span lang="hi">अपना हिसाब, अपनी आवाज़।</span></footer>
   <script type="module" src="./src/app.mjs"></script>
 </body>
 </html>

@@ -1,160 +1,205 @@
-const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
-const synthesis = window.speechSynthesis;
-const hindiVoices = () => synthesis?.getVoices().filter(voice => /^hi(?:[-_]|$)/i.test(voice.lang)) ?? [];
+const timings = { start: 4500, stop: 2000, restart: 160, echo: 300 };
 
 export class Voice {
-  constructor({ status, heard, partial, error }) {
+  constructor({ status, heard, partial, error }, browser = window, delays = timings) {
     this.status = status;
     this.heard = heard;
     this.partial = partial;
     this.error = error;
+    this.Recognition = browser.SpeechRecognition ?? browser.webkitSpeechRecognition;
+    this.synthesis = browser.speechSynthesis;
+    this.Utterance = browser.SpeechSynthesisUtterance;
+    this.delays = delays;
     this.enabled = false;
-    this.speaking = false;
     this.recognition = null;
-    this.done = null;
-    this.voiceTimer = null;
-    this.listenTimer = null;
-    // Some browsers only load the voice list after the initial call.
-    hindiVoices();
+    this.reply = null;
+    this.restartTimer = null;
+    this.synthesis?.getVoices();
   }
 
   get supported() {
-    return Boolean(Recognition);
+    return Boolean(this.Recognition);
   }
 
-  start() {
-    this.enabled = true;
-    this.listen();
+  get speaking() {
+    return Boolean(this.reply);
   }
 
-  abortRecognition() {
-    clearTimeout(this.listenTimer);
-    const recognition = this.recognition;
-    if (recognition && !recognition.stopping) {
-      recognition.stopping = true;
-      recognition.abort();
+  start(prompt) {
+    if (!this.supported || this.recognition?.stalled) {
+      this.error(this.supported
+        ? 'माइक रुका है। पेज फिर खोलिए। Reload to restart the microphone.'
+        : 'इस ब्राउज़र में माइक उपलब्ध नहीं है। Try Chrome or use the typed demo.', true);
+      return;
     }
+    this.enabled = true;
+    if (prompt) this.speak(prompt, () => {});
+    else this.listen();
   }
 
   stop() {
     this.enabled = false;
+    this.cancelReply();
+    clearTimeout(this.restartTimer);
     this.abortRecognition();
-    this.cancelSpeech();
     this.status('off');
   }
 
-  cancelSpeech() {
-    const wasSpeaking = this.speaking;
-    this.done = null;
-    this.speaking = false;
-    this.startSpeech = null;
-    clearTimeout(this.voiceTimer);
-    if (wasSpeaking) synthesis?.cancel();
+  abortRecognition() {
+    const session = this.recognition;
+    if (!session || session.stopping) return;
+    session.stopping = true;
+    clearTimeout(session.timer);
+    session.timer = setTimeout(() => {
+      session.stalled = true;
+      this.stop();
+      this.error('माइक बंद होने की पुष्टि नहीं हुई। Reload to restart the microphone.', true);
+    }, this.delays.stop);
+    try {
+      session.api.abort();
+    } catch {
+      // Keep the timeout active. Playback requires the actual end event.
+    }
+  }
+
+  cancelReply() {
+    const reply = this.reply;
+    if (!reply) return;
+    this.reply = null;
+    clearTimeout(reply.timer);
+    if (reply.playing) this.synthesis?.cancel();
   }
 
   speak(text, after) {
-    this.abortRecognition();
-    this.cancelSpeech();
-    this.speaking = true;
+    this.cancelReply();
+    clearTimeout(this.restartTimer);
+    if (this.recognition?.stalled) {
+      after();
+      return;
+    }
+    this.reply = { text, after };
     this.status('speaking');
-    // Wait for the recognition end event before playing the prompt on speaker.
-    this.startSpeech = () => {
-      this.startSpeech = null;
-      const complete = () => {
-        if (this.done !== complete) return;
-        this.done = null;
-        this.speaking = false;
-        clearTimeout(this.voiceTimer);
-        this.status(this.enabled ? 'starting' : 'off');
-        after();
-        this.listen();
-      };
-      this.done = complete;
+    if (this.recognition) this.abortRecognition();
+    else this.playReply();
+  }
 
-      const voices = hindiVoices();
-      if (!synthesis || !window.SpeechSynthesisUtterance ||
-          (!voices.length && synthesis.getVoices().length)) {
-        this.error('Hindi audio is unavailable. Enable a Hindi system voice to hear prompts.');
-        this.voiceTimer = setTimeout(complete, 0);
+  playReply() {
+    const reply = this.reply;
+    const finish = (message) => {
+      if (this.reply !== reply) return;
+      this.cancelReply();
+      if (message && this.enabled) {
+        this.stop();
+        this.error(message, true);
         return;
       }
-
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'hi-IN';
-      utterance.rate = 0.8;
-      utterance.voice = voices.find(voice => /female|lekha|swara|kalpana|google hindi/i.test(voice.name))
-        ?? voices.find(voice => voice.lang.toLowerCase() === 'hi-in') ?? voices[0] ?? null;
-      utterance.onend = complete;
-      utterance.onerror = () => {
-        if (this.done !== complete) return;
-        this.error('Hindi audio could not play. The spoken prompt is shown above.');
-        complete();
-      };
-      this.voiceTimer = setTimeout(() => {
-        if (this.done !== complete) return;
-        complete();
-        synthesis.cancel();
-      }, Math.max(10000, text.length * 135));
-      synthesis.speak(utterance);
+      if (message) this.error(message);
+      this.status(this.enabled ? 'starting' : 'off');
+      reply.after();
+      if (this.enabled) this.restartTimer = setTimeout(() => this.listen(), this.delays.echo);
     };
-    if (!this.recognition) this.startSpeech();
+    const voices = this.synthesis?.getVoices() ?? [];
+    const hindi = voices.filter(voice => /^hi(?:[-_]|$)/i.test(voice.lang));
+    const message = 'हिंदी आवाज़ नहीं चली। Enable a Hindi voice or use the typed demo.';
+    if (!this.Utterance || !this.synthesis || (voices.length && !hindi.length)) {
+      finish(message);
+      return;
+    }
+    const utterance = new this.Utterance(reply.text);
+    utterance.lang = 'hi-IN';
+    utterance.rate = 0.8;
+    utterance.voice = hindi.find(voice => /female|lekha|swara|kalpana|google hindi/i.test(voice.name))
+      ?? hindi.find(voice => voice.lang.toLowerCase() === 'hi-in') ?? hindi[0] ?? null;
+    utterance.onend = () => {
+      reply.playing = false;
+      finish();
+    };
+    utterance.onerror = () => {
+      reply.playing = false;
+      finish(message);
+    };
+    reply.playing = true;
+    reply.timer = setTimeout(() => finish(message), Math.max(10000, reply.text.length * 145));
+    try {
+      this.synthesis.speak(utterance);
+    } catch {
+      finish(message);
+    }
   }
 
   listen() {
-    if (!this.enabled || this.speaking || this.recognition) return;
-    if (!Recognition) {
-      this.stop();
-      this.error('Speech recognition is unavailable here. Open in Chrome or use a demo command.');
-      return;
-    }
-
-    const recognition = new Recognition();
-    this.recognition = recognition;
-    recognition.lang = 'hi-IN';
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.maxAlternatives = 1;
+    if (!this.enabled || this.reply || this.recognition) return;
+    const api = new this.Recognition();
+    const session = { api };
+    this.recognition = session;
+    const current = () => this.recognition === session && !session.stopping && this.enabled && !this.reply;
+    api.lang = 'hi-IN';
+    api.continuous = true;
+    api.interimResults = true;
+    api.maxAlternatives = 1;
     this.status('starting');
-    recognition.onstart = () => {
-      if (!recognition.stopping) this.status('listening');
-    };
-    recognition.onresult = event => {
-      if (recognition.stopping || !this.enabled || this.speaking) return;
-      const result = event.results[event.resultIndex];
-      const alternative = result?.[0];
-      if (!alternative) return;
-      if (result.isFinal) this.heard(alternative.transcript, alternative.confidence);
-      else this.partial(alternative.transcript);
-    };
-    recognition.onnomatch = () => {
-      if (!recognition.stopping && this.enabled && !this.speaking) this.heard('');
-    };
-    recognition.onerror = event => {
-      if (recognition.stopping || event.error === 'aborted' || event.error === 'no-speech') return;
-      const message = ['not-allowed', 'service-not-allowed'].includes(event.error)
-        ? 'Allow microphone access in your browser, then tap the mic.'
-        : event.error === 'network'
-          ? 'The browser’s speech service is unreachable. Check your connection or use a demo command.'
-          : 'The microphone is unavailable. Check your audio settings or use a demo command.';
-      this.enabled = false;
-      this.status('off');
+
+    const fatal = message => {
+      if (!current()) return;
+      this.stop();
       this.error(message, true);
     };
-    recognition.onend = () => {
-      if (this.recognition !== recognition) return;
+    session.timer = setTimeout(() =>
+      fatal('माइक शुरू नहीं हुआ। Check microphone permission and tap to retry.'), this.delays.start);
+    api.onstart = () => {
+      if (!current()) return;
+      clearTimeout(session.timer);
+      session.started = true;
+      this.status('listening');
+    };
+    api.onresult = event => {
+      if (!current() || !session.started) return;
+      for (let index = event.resultIndex; index < event.results.length && current(); index++) {
+        const result = event.results[index];
+        if (!result?.[0]) continue;
+        if (!result.isFinal) {
+          this.partial(result[0].transcript);
+        } else if (index > (session.lastFinal ?? -1)) {
+          session.lastFinal = index;
+          this.heard(result[0].transcript, result[0].confidence);
+        }
+      }
+    };
+    api.onnomatch = () => {
+      if (current() && session.started) this.heard('');
+    };
+    api.onerror = event => {
+      if (['aborted', 'no-speech'].includes(event.error)) return;
+      const message = ['not-allowed', 'service-not-allowed'].includes(event.error)
+        ? 'माइक की अनुमति दें। Allow the microphone and tap to retry.'
+        : event.error === 'network'
+          ? 'आवाज़ पहचानने में दिक्कत है। Check the connection or use the typed demo.'
+          : 'माइक उपलब्ध नहीं है। Check the device or use the typed demo.';
+      fatal(message);
+    };
+    api.onend = () => {
+      if (this.recognition !== session) return;
+      clearTimeout(session.timer);
       this.recognition = null;
-      if (this.startSpeech) this.startSpeech();
+      if (this.reply) this.playReply();
       else if (this.enabled) {
+        if (!session.started) {
+          this.enabled = false;
+          this.status('off');
+          this.error('माइक शुरू नहीं हुआ। Tap to retry or use the typed demo.', true);
+          return;
+        }
         this.status('starting');
-        this.listenTimer = setTimeout(() => this.listen(), 160);
+        this.restartTimer = setTimeout(() => this.listen(), this.delays.restart);
       }
     };
     try {
-      recognition.start();
+      api.start();
     } catch {
+      clearTimeout(session.timer);
       this.recognition = null;
       this.stop();
-      this.error('The browser could not start the microphone. Tap to retry or use a demo command.', true);
+      this.error('माइक शुरू नहीं हुआ। Tap to retry or use the typed demo.', true);
     }
   }
 }
