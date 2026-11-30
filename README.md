@@ -1,12 +1,44 @@
 # Bol Bahi · बोल बही
 
-**Apna paisa. Apna hisaab. Apni awaaz.**
+[![Bol Bahi: the ledger that talks, and waits for her yes](docs/demo-thumbnail.jpg)](https://bol-bahi-kf5q.onrender.com/)
+
+![Tests](https://img.shields.io/badge/tests-58%20passing-1f8a70.svg)
+![Languages](https://img.shields.io/badge/languages-6%20Indian-7a4bd1.svg)
+![Dependencies](https://img.shields.io/badge/dependencies-0-2d6fd1.svg)
+![Docker](https://img.shields.io/badge/run-docker%20compose%20up-d1731f.svg)
+[![Live app](https://img.shields.io/badge/live-bol--bahi--kf5q.onrender.com-c23b5a.svg)](https://bol-bahi-kf5q.onrender.com/)
+
+**Apna paisa. Apna hisaab. Apni awaaz.** My money. My account. My voice.
 
 Bol Bahi is a voice-first ledger for women's self-help groups. A member says her name and what she paid. The phone reads the entry and her new balance back to her, and saves it only after she says yes. At the end of the meeting the group counts the cash aloud and the app says whether it matches the book.
 
 It works by voice in six languages: Hindi, Bengali, Telugu, Tamil, Kannada and Malayalam. The demo starts with five fictional members. It needs no API key, no account and no packages. An optional AI assist can be switched on with one key.
 
-**Live app:** https://bol-bahi-kf5q.onrender.com/ (free hosting, so the first load can take up to a minute)
+Built for **Build for Bharat** (Scaler × Wispr Flow), Round 2, theme: livelihoods and small business.
+
+## At a glance
+
+| | |
+| --- | --- |
+| **Problem** | About 10 crore women save through self-help groups. Someone else writes each payment in the register, and a member who cannot read it has to take the entry on trust. |
+| **Solution** | One shared phone at the meeting. She speaks her entry, hears it read back with her new balances, and confirms by voice. |
+| **Who it is for** | Group members first; meeting leaders and bookkeepers; state livelihoods missions, federations and NGOs as partners. |
+| **Voice** | Every step of the meeting can be done by speaking. A typed path exists for testing and goes through the same checks. |
+| **Live app** | https://bol-bahi-kf5q.onrender.com/ (free hosting, so the first load can take up to a minute) |
+| **Run it** | `docker compose up`, then open http://localhost:8080/ |
+| **Pitch deck** | [docs/Bol-Bahi-Pitch-Deck.pdf](docs/Bol-Bahi-Pitch-Deck.pdf) |
+
+## Contents
+
+- [Run it with Docker](#run-it-with-docker)
+- [Try a complete meeting by voice](#try-a-complete-meeting-by-voice)
+- [Architecture](#architecture)
+- [Optional AI assist](#optional-ai-assist)
+- [Why it is safe to trust with money](#why-it-is-safe-to-trust-with-money)
+- [Security](#security)
+- [Test and evaluate](#test-and-evaluate)
+- [What is not done yet](#what-is-not-done-yet)
+- [Team](#team)
 
 ## Run it with Docker
 
@@ -96,16 +128,36 @@ npm run build       # writes the static app to dist/
 
 `npm run eval:voice` and `npm run eval:noise` score text. They do not test audio or a speech provider. It can also score transcripts from any speech engine against the same cases. See the [voice evaluation guide](docs/VOICE_EVALUATION.md) and the [test report](docs/TEST_REPORT.md).
 
-## How it is built
+## Architecture
 
-- `index.html`, `src/styles.css`, `src/app.mjs`: the two screens, Home and Meeting.
-- `src/voice.mjs`: browser speech recognition and spoken replies, with safe handover between the two.
-- `src/words.mjs`: turns speech in any of the six languages into names, amounts and commands.
-- `src/ledger.mjs`: the conversation and every accounting rule.
-- `src/languages.mjs`, `src/interface.mjs`, `src/bengali.mjs`, `src/locales/`: prompts, screen text and vocabulary for each language.
-- `src/storage.mjs`: validated local storage that refuses stale or damaged data.
-- `server.mjs`, `Dockerfile`, `docker-compose.yml`, `render.yaml`: a small dependency-free server on port 8080.
-- `assist.mjs`, `src/assist.mjs`: the optional AI assist, server side and browser side.
+![Bol Bahi architecture: listen, read the words, propose and check, save; with the readback loop, the server and the optional AI assist](docs/architecture.png)
+
+| Stage | Files | What it does |
+| --- | --- | --- |
+| Listen and speak | `src/voice.mjs` | Browser speech recognition and spoken replies, with a safe handover so the phone never listens to itself. |
+| Read the words | `src/words.mjs`, `src/languages.mjs`, `src/interface.mjs`, `src/bengali.mjs`, `src/locales/` | Turns speech in any of the six languages into names, amounts and commands. Rules only, no model. |
+| Propose and check | `src/ledger.mjs` | The meeting conversation and every accounting rule: readback, confirmation, loan approval, corrections, cash count. |
+| Save | `src/storage.mjs` | Validated local storage that refuses stale or damaged data. |
+| Screen | `index.html`, `src/styles.css`, `src/app.mjs` | Two screens, Home and Meeting, with the card that shows the entry waiting for her yes. |
+| Server | `server.mjs`, `Dockerfile`, `docker-compose.yml`, `render.yaml` | A small server with no packages on port 8080. |
+| Optional AI assist | `assist.mjs`, `src/assist.mjs` | Server side and browser side of the assist, each checking the model's reply against what was said. |
+
+More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/VOICE_FLOW.md](docs/VOICE_FLOW.md).
+
+## What is not done yet
+
+- No test with recorded or live speech, so no recognition accuracy is quoted.
+- The Telugu, Tamil, Kannada and Malayalam text has not been reviewed by native speakers.
+- The AI assist answers on the live app with one provider; its accuracy has not been measured.
+- No pilot with real groups. More languages are planned as browser speech support allows.
+
+Full list: [known limitations](docs/KNOWN_LIMITATIONS.md).
+
+## Team
+
+- Joydeep Biswas · [LinkedIn](https://www.linkedin.com/in/mr-joydeepbiswas/)
+- Shreyansh Gupta · [LinkedIn](https://www.linkedin.com/in/shreyofficial/)
+- Jayanth Dolai · [LinkedIn](https://www.linkedin.com/in/jayanth-dolai-7b115213a/)
 
 Records stay in the browser on the device. Use fictional data only. See [known limitations](docs/KNOWN_LIMITATIONS.md).
 
