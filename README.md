@@ -14,31 +14,7 @@ Bol Bahi is a voice-first ledger for women's self-help groups. A member says her
 
 It works by voice in six languages: Hindi, Bengali, Telugu, Tamil, Kannada and Malayalam. The demo starts with five fictional members. It needs no API key, no account and no packages. An optional AI assist can be switched on with one key.
 
-Built for **Build for Bharat** (Scaler × Wispr Flow), Round 2, theme: livelihoods and small business.
-
-## At a glance
-
-| | |
-| --- | --- |
-| **Problem** | About 10 crore women save through self-help groups. Someone else writes each payment in the register, and a member who cannot read it has to take the entry on trust. |
-| **Solution** | One shared phone at the meeting. She speaks her entry, hears it read back with her new balances, and confirms by voice. |
-| **Who it is for** | Group members first; meeting leaders and bookkeepers; state livelihoods missions, federations and NGOs as partners. |
-| **Voice** | Every step of the meeting can be done by speaking. A typed path exists for testing and goes through the same checks. |
-| **Live app** | https://bol-bahi-kf5q.onrender.com/ (free hosting, so the first load can take up to a minute) |
-| **Run it** | `docker compose up`, then open http://localhost:8080/ |
-| **Pitch deck** | [docs/Bol-Bahi-Pitch-Deck.pdf](docs/Bol-Bahi-Pitch-Deck.pdf) |
-
-## Contents
-
-- [Run it with Docker](#run-it-with-docker)
-- [Try a complete meeting by voice](#try-a-complete-meeting-by-voice)
-- [Architecture](#architecture)
-- [Optional AI assist](#optional-ai-assist)
-- [Why it is safe to trust with money](#why-it-is-safe-to-trust-with-money)
-- [Security](#security)
-- [Test and evaluate](#test-and-evaluate)
-- [What is not done yet](#what-is-not-done-yet)
-- [Team](#team)
+**Live app:** https://bol-bahi-kf5q.onrender.com/ (free hosting, so the first load can take up to a minute)
 
 ## Run it with Docker
 
