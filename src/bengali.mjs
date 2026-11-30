@@ -23,7 +23,8 @@ export const bengaliAliases = {
   my: 'আমার',
   present: 'হাজির উপস্থিত',
   yes: 'হ্যাঁ হ্যা হাঁ',
-  no: 'না নয়',
+  // "নয়" is left out on purpose: it is also the number nine.
+  no: 'না',
   wrong: 'ভুল',
   approve: 'মঞ্জুর অনুমোদিত',
   sure: 'নিশ্চিত',

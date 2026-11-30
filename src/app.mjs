@@ -1,17 +1,31 @@
-import { getInterface } from './interface.mjs';
+import { askAssist, assistAvailable, rebuild } from './assist.mjs';
+import { getInterface, languageOptions } from './interface.mjs';
 import { activeEntries, balances, emptyLedger, entryId, LedgerFlow, localDate, meetingLoans, meetingTotal, members } from './ledger.mjs';
-import { openLedgerStorage, storageKey } from './storage.mjs';
+import { memoryArea, openLedgerStorage, storageKey } from './storage.mjs';
 import { Voice } from './voice.mjs';
 
 const byId = id => document.getElementById(id);
 const localeKey = 'bol-bahi-voice-language';
 let locale;
 try { locale = localStorage.getItem(localeKey); } catch { /* Use Hindi by default. */ }
+// First visit: start in the phone's own language when Bol Bahi supports it.
+locale ??= languageOptions.find(([tag]) =>
+  (navigator.languages ?? []).some(preferred => preferred.split('-')[0] === tag.split('-')[0]))?.[0];
 let storage;
+let sessionOnly = false;
+let area;
 try {
-  storage = openLedgerStorage(localStorage, navigator.locks);
+  area = window.localStorage;
+  area.getItem(storageKey);
 } catch {
-  // Fall back to a readable demo without overwriting a damaged or blocked ledger.
+  // Site storage is blocked. Keep the ledger for this visit only.
+  area = memoryArea();
+  sessionOnly = true;
+}
+try {
+  storage = openLedgerStorage(area, navigator.locks);
+} catch {
+  // A damaged saved ledger stays untouched. The screen still loads so it can be inspected.
 }
 
 const flow = new LedgerFlow(storage?.data ?? emptyLedger(), {
@@ -32,8 +46,20 @@ let generation = 0;
 let busy = false;
 let demoActive = false;
 let currentStatus = 'off';
+let voiceless = false;
+let assistOn = false;
+// The entry the model helped read, and the entry just saved, for the card under the mic.
+let assisted = false;
+let lastSaved = null;
 
 const languageSelect = byId('language');
+languageSelect.replaceChildren(...languageOptions.map(([tag, label]) => {
+  const option = document.createElement('option');
+  option.value = tag;
+  option.lang = tag.split('-')[0];
+  option.textContent = label;
+  return option;
+}));
 let ui = getInterface(flow.language.tag);
 let currency = new Intl.NumberFormat(flow.language.tag);
 let idleTimer;
@@ -51,8 +77,10 @@ const voice = new Voice({
   },
   heard: dispatch,
   partial: text => { heard.textContent = text; },
-  error: (message, fatal) => {
+  error: (message, fatal, silent) => {
     if (fatal) interrupt();
+    // No voice for this language: replies stay on screen and the mic keeps working.
+    if (silent) voiceless = true;
     showNotice(message);
     if (fatal || !voice.supported) byId('demo').open = true;
   },
@@ -64,12 +92,12 @@ function renderStatus() {
     off: demoActive ? ui.demo : ui.micOff,
     starting: ui.starting,
     listening: ui.listening,
-    speaking: ui.speaking,
+    speaking: voiceless ? ` ${ui.silent}` : ui.speaking,
   }[currentStatus];
   mic.setAttribute('aria-pressed', String(voice.enabled));
   mic.setAttribute('aria-label', voice.enabled ? ui.micPause : ui.micStart);
   byId('mic-hint').textContent = voice.enabled
-    ? (currentStatus === 'speaking' ? ui.wait
+    ? (currentStatus === 'speaking' ? (voiceless ? ui.silent : ui.wait)
       : ui.oneAtATime)
     : ui.tapMic;
 }
@@ -108,6 +136,8 @@ function interrupt() {
   demoActive = false;
   voice.stop();
   flow.interrupt();
+  assisted = false;
+  lastSaved = null;
   heard.textContent = '—';
   render();
 }
@@ -119,8 +149,11 @@ async function transition(change) {
   const previous = flow.screen;
   try {
     const update = () => ticket === generation ? change() : null;
+    const before = flow.data.entries.length;
     const reply = await (storage ? storage.run(update) : update());
     if (!reply || ticket !== generation) return;
+    lastSaved = flow.data.entries.length > before ? flow.data.entries.at(-1) : null;
+    if (!flow.pending) assisted = false;
     clearTimers();
     render();
     if (flow.screen !== previous) byId('screen-heading').focus({ preventScroll: true });
@@ -142,10 +175,26 @@ async function transition(change) {
   }
 }
 
-function dispatch(text, confidence) {
+async function dispatch(text, confidence) {
   if (busy) return;
   heard.textContent = text.trim() || '—';
-  transition(() => flow.heard(text, confidence));
+  assisted = false;
+  if (!assistOn || !flow.needsHelp(text, confidence)) {
+    transition(() => flow.heard(text, confidence));
+    return;
+  }
+  // The rules could not read this entry. Ask the model which words name the member and
+  // the amounts, then hand a plain sentence built from those words back to the rules.
+  busy = true;
+  const ticket = generation;
+  const tag = flow.language.tag;
+  byId('assist-status').textContent = 'AI assist: reading…';
+  const sentence = rebuild(text, await askAssist(text, tag), flow.language.labels);
+  byId('assist-status').textContent = 'AI assist: on';
+  busy = false;
+  if (ticket !== generation || flow.language.tag !== tag) return;
+  assisted = Boolean(sentence);
+  transition(() => flow.heard(sentence ?? text, sentence ? undefined : confidence));
 }
 
 function submitDemo(text) {
@@ -213,6 +262,70 @@ function renderLedger() {
   byId('correction-items').replaceChildren(...corrections);
 }
 
+// The entry waiting for a spoken yes: who, how much, and what her balances become.
+function renderProposal() {
+  const box = byId('proposal');
+  const pending = flow.pending;
+  const waiting = flow.screen === 'meeting' && pending?.member && pending.values &&
+    ['confirm', 'approve', 'sure', 'duplicate'].includes(flow.phase);
+  const saved = !waiting && flow.screen === 'meeting' && flow.phase === 'entries' ? lastSaved : null;
+  box.hidden = !waiting && !saved;
+  box.classList.toggle('saved', Boolean(saved));
+  if (box.hidden) {
+    box.replaceChildren();
+    return;
+  }
+  const member = waiting ? pending.member : members.find(person => person.id === saved.member);
+  // After saving, the balances already include the entry, so nothing more is added.
+  const values = waiting ? pending.values : saved.values;
+  const current = balances(flow.data)[member.id];
+  const labels = flow.language.labels;
+  const head = element('div', null, 'proposal-head');
+  head.append(element('strong', flow.name(member)),
+    element('span', waiting ? ui.pending : '✓', waiting ? 'proposal-tag' : 'proposal-tag done'));
+  const amounts = element('div', null, 'proposal-amounts');
+  for (const kind of Object.keys(labels)) {
+    if (values[kind] == null) continue;
+    const line = element('div', null, 'proposal-amount');
+    line.append(element('span', labels[kind]), element('b', rupees(values[kind])));
+    amounts.append(line);
+  }
+  const saving = waiting ? current.saving + (values.saving ?? 0) : current.saving;
+  const loan = waiting ? Math.max(0, current.loan + (values.loan ?? 0) - (values.repayment ?? 0)) : current.loan;
+  const after = element('p', `${ui.after} · ${ui.text['saving-label']} ${rupees(saving)} · ${ui.text['loan-label']} ${rupees(loan)}`, 'proposal-after');
+  box.replaceChildren(head, amounts, after);
+  if (waiting && assisted) box.append(element('p', 'AI helped read this sentence. Check the readback before you answer.', 'proposal-note'));
+}
+
+// Where the meeting is: roll call, entries, cash count, closed.
+function renderSteps() {
+  const steps = byId('steps');
+  steps.hidden = flow.screen !== 'meeting';
+  if (steps.hidden) return;
+  const stage = flow.data.meeting?.stage ?? 'attendance';
+  const order = ['attendance', 'entries', 'reconciling', 'closed'];
+  const names = [ui.rollCall, ui.text['today-label'], ui.cashCount, ui.closed];
+  steps.replaceChildren(...order.map((key, index) => {
+    const item = element('li', names[index], index < order.indexOf(stage) ? 'done' : key === stage ? 'current' : '');
+    if (key === stage) item.setAttribute('aria-current', 'step');
+    return item;
+  }));
+}
+
+function renderChips() {
+  const chips = byId('language-chips');
+  chips.hidden = flow.screen !== 'home';
+  chips.setAttribute('aria-label', ui.languageLabel);
+  chips.replaceChildren(...languageOptions.map(([tag, label]) => {
+    const chip = element('button', label, 'chip');
+    chip.type = 'button';
+    chip.lang = tag.split('-')[0];
+    chip.dataset.language = tag;
+    chip.setAttribute('aria-pressed', String(tag === flow.language.tag));
+    return chip;
+  }));
+}
+
 function renderGuide() {
   const phase = flow.phase;
   const prompts = [...(ui.examples[phase] ?? [])];
@@ -265,6 +378,8 @@ function render() {
     : ui.tagline;
   byId('prompt').textContent = flow.prompt;
   byId('ledger').hidden = !meeting;
+  // Home offers the language buttons, so the compact picker is only needed during a meeting.
+  byId('language-field').hidden = !meeting;
   byId('total-amount').textContent = rupees(meetingTotal(flow.data));
   const issued = meetingLoans(flow.data);
   byId('loan-total').textContent = issued ? `${ui.issued} · ${rupees(issued)}` : '';
@@ -283,6 +398,9 @@ function render() {
   }
   renderStatus();
   renderGuide();
+  renderProposal();
+  renderChips();
+  renderSteps();
   if (meeting) renderLedger();
   else byId('ledger-rows').replaceChildren();
 }
@@ -296,6 +414,8 @@ mic.addEventListener('click', () => {
     return;
   }
   flow.interrupt();
+  voiceless = false;
+  voice.silentLocale = null;
   render();
   voice.start(flow.prompt);
 });
@@ -342,23 +462,41 @@ function renderLanguage() {
   document.querySelector('main').lang = tag;
   for (const node of speechTextNodes) node.lang = tag;
   voice.locale = tag;
+  voice.messages = ui;
   currency = new Intl.NumberFormat(tag);
   languageSelect.value = tag;
   for (const [id, text] of Object.entries(ui.text)) {
     byId(id).textContent = text;
   }
   command.placeholder = ui.inputPlaceholder;
+  byId('brand-sub').textContent = ui.home;
+  byId('top-note').textContent = `Voice-first ledger for self-help groups · ${languageOptions.length} languages`;
 }
-languageSelect.addEventListener('change', () => {
+function chooseLanguage(tag) {
   interrupt();
-  flow.setLanguage(languageSelect.value);
+  voiceless = false;
+  flow.setLanguage(tag);
   try { localStorage.setItem(localeKey, flow.language.tag); } catch { /* Still apply the choice. */ }
-  showNotice('');
   renderLanguage();
+  showNotice('');
   render();
+}
+languageSelect.addEventListener('change', () => chooseLanguage(languageSelect.value));
+byId('language-chips').addEventListener('click', event => {
+  const chip = event.target.closest('button[data-language]');
+  if (chip && chip.dataset.language !== flow.language.tag) chooseLanguage(chip.dataset.language);
 });
 
 flow.home();
 renderLanguage();
 render();
-if (!storage || !navigator.locks) showNotice('बही उपलब्ध नहीं है। Check browser storage and use localhost or HTTPS.');
+if (!storage) showNotice('बही उपलब्ध नहीं है। The saved ledger could not be read. Clear this site’s data to start again.');
+else if (sessionOnly) showNotice('This browser blocks site storage. Entries last until this tab is closed.');
+else if (!window.isSecureContext) showNotice('The microphone needs HTTPS or localhost. Type a demo command to try the full flow here.');
+if (!window.isSecureContext || !voice.supported) byId('demo').open = true;
+
+// AI assist is on only when the server has a key. Otherwise the app runs on its rules alone.
+assistAvailable().then(on => {
+  assistOn = on;
+  byId('assist-status').textContent = on ? 'AI assist: on' : 'AI assist: key not set';
+});

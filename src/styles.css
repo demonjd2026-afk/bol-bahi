@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  font-family: "Avenir Next", "Segoe UI", "Noto Sans Devanagari", system-ui, sans-serif;
+  font-family: "Avenir Next", "Segoe UI", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Malayalam", system-ui, sans-serif;
   color: #26243a;
   background: #f7f5f0;
   font-synthesis: none;
@@ -31,6 +31,8 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
 .topbar { border-bottom: 1px solid #e7e1e5; background: #fcfaf5; }
 .top-inner, main, footer { width: min(100% - 72px, 1080px); margin-inline: auto; }
 .top-inner { height: 73px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.top-note { margin-left: auto; color: #686078; font-size: .875rem; font-weight: 600; }
+.top-note + .form-language:not([hidden]) { margin-left: 4px; }
 .brand {
   display: flex;
   align-items: center;
@@ -67,7 +69,7 @@ main { padding-block: 41px 32px; }
 .group-icon i::before { position: absolute; content: ""; width: 5px; height: 5px; top: -6px; left: 1px; border-radius: 50%; background: inherit; }
 .group-icon i:nth-child(2) { margin-bottom: 2px; background: #644581; }
 h1, h2, p { margin: 0; }
-h1 { margin: 8px 0 4px; font-size: clamp(2.25rem, 5.7vw, 4.2rem); line-height: 1.18; color: #2c1e46; font-weight: 780; }
+h1 { margin: 8px 0 4px; font-size: clamp(2rem, 4.4vw, 3rem); line-height: 1.18; color: #2c1e46; font-weight: 780; }
 .page-heading p { color: #655771; font-size: 1.1rem; margin-top: 10px; }
 .workspace { display: grid; grid-template-columns: 1.68fr 1fr; gap: 20px; align-items: stretch; }
 .voice-card {
@@ -184,6 +186,7 @@ footer { display: flex; justify-content: space-between; gap: 10px; margin-top: 2
 @media (max-width: 720px) {
   .top-inner, main, footer { width: calc(100% - 32px); }
   .top-inner { height: 63px; }
+  .top-note { display: none; }
   main { padding-top: 27px; }
   .page-heading { margin-bottom: 19px; }
   .workspace { grid-template-columns: 1fr; gap: 13px; }
@@ -210,3 +213,71 @@ footer { display: flex; justify-content: space-between; gap: 10px; margin-top: 2
   font-weight: 650;
 }
 .form-language select:focus-visible { outline: 3px solid #8759bc; outline-offset: 3px; }
+
+/* Language chips on Home */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.chip {
+  min-height: 40px;
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--paper);
+  color: #3c2957;
+  font-weight: 650;
+  font-size: .95rem;
+}
+.chip[aria-pressed="true"] { background: var(--purple); border-color: var(--purple); color: #fff; }
+
+/* The entry waiting for a spoken yes */
+.proposal {
+  width: min(100%, 360px);
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #fff8e6;
+  color: #2f2048;
+  text-align: left;
+  box-shadow: 0 0 0 2px #f7d68b;
+}
+.proposal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.proposal-head strong { font-size: 1.25rem; }
+.proposal-tag { padding: 3px 9px; border-radius: 999px; background: #f7d68b; font-size: .75rem; font-weight: 700; }
+.proposal-amounts { margin-top: 8px; }
+.proposal-amount { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.proposal-amount span { font-weight: 600; }
+.proposal-amount b { font-size: 1.5rem; letter-spacing: -.02em; }
+.proposal-after { margin: 8px 0 0; padding-top: 8px; border-top: 1px dashed #d8c48d; font-size: .875rem; color: #5a4b2a; }
+
+.proposal.saved { background: #e9f6ec; box-shadow: 0 0 0 2px #9bd0a6; }
+.proposal-tag.done { background: #2e7d46; color: #fff; font-size: .9rem; }
+.proposal-note { margin: 8px 0 0; font-size: .8rem; color: #5a4b2a; }
+
+/* Meeting progress */
+.steps { display: flex; gap: 6px; margin: 0 0 18px; padding: 0; list-style: none; counter-reset: step; }
+.steps li {
+  flex: 1;
+  counter-increment: step;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #ece7ef;
+  color: #6b6178;
+  font-size: .8125rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.steps li::before { content: counter(step) ". "; }
+.steps li.done { background: #dff1e3; color: #23603a; }
+.steps li.current { background: var(--purple); color: #fff; }
+
+.footnote {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 26px 0 34px;
+  color: #6b6178;
+  font-size: .8125rem;
+}
+.footnote a { color: #4b2a73; font-weight: 650; }
+@media (max-width: 720px) {
+  .steps li { padding: 7px 6px; font-size: .72rem; }
+}

@@ -1,3 +1,5 @@
+import { packs } from './locales/index.mjs';
+
 const bengaliText = {
   'group-name': 'সখী · নমুনা দল',
   'language-name': 'বাংলা কণ্ঠ',
@@ -108,6 +110,11 @@ const hindi = {
   short: "कम",
   extra: "ज़्यादा",
   inputPlaceholder: "Hindi or Roman Hindi",
+  silent: "आवाज़ नहीं है · जवाब स्क्रीन पर पढ़िए",
+  after: "नया हिसाब",
+  languageLabel: "भाषा",
+  voiceMissing: "हिंदी आवाज़ नहीं चली। Enable a Hindi voice or use the typed demo.",
+  recognitionMissing: "इस ब्राउज़र में हिंदी पहचान उपलब्ध नहीं है। Try the typed demo.",
 };
 
 const bengali = {
@@ -144,7 +151,14 @@ const bengali = {
   short: "কম",
   extra: "বেশি",
   inputPlaceholder: "বাংলায় লিখুন",
+  silent: "কণ্ঠ নেই · উত্তর পর্দায় পড়ুন",
+  after: "নতুন হিসাব",
+  languageLabel: "ভাষা",
+  voiceMissing: "বাংলা কণ্ঠ চালু হয়নি। বাংলা কণ্ঠ যোগ করুন বা ডেমোতে লিখুন।",
+  recognitionMissing: "এই ব্রাউজার বাংলায় শুনতে পারছে না। ডেমোতে লিখে দেখুন।",
 };
 
 const interfaces = { 'hi-IN': hindi, 'bn-IN': bengali };
+for (const pack of packs) interfaces[pack.tag] = pack.ui;
+export const languageOptions = [['hi-IN', 'हिन्दी'], ['bn-IN', 'বাংলা'], ...packs.map(pack => [pack.tag, pack.label])];
 export const getInterface = locale => interfaces[locale] ?? hindi;

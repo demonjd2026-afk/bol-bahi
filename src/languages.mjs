@@ -1,3 +1,5 @@
+import { packs } from './locales/index.mjs';
+
 const hindi = {
   tag: 'hi-IN',
   names: {},
@@ -89,4 +91,7 @@ const bengali = {
 };
 
 export const languages = { 'hi-IN': hindi, 'bn-IN': bengali };
+for (const pack of packs) {
+  languages[pack.tag] = { tag: pack.tag, names: pack.names, nameForms: pack.nameForms ?? {}, ...pack.speech };
+}
 export const getLanguage = locale => Object.hasOwn(languages, locale) ? languages[locale] : hindi;

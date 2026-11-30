@@ -1,0 +1,13 @@
+# Render Blueprint. Create the service from this file, then enter BOLBAHI_API_KEY in the
+# Render dashboard when asked. The key is never stored in this repository.
+services:
+  - type: web
+    name: bol-bahi
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: BOLBAHI_API_KEY
+        sync: false
+      - key: BOLBAHI_LLM_PROVIDER
+        value: anthropic

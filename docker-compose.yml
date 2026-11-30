@@ -1,0 +1,13 @@
+# Start Bol Bahi with:  docker compose up
+# Then open http://localhost:8080/ in Chrome. No .env file or API key is needed.
+services:
+  bol-bahi:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      # Optional AI assist. Leave unset and the app runs on its built-in rules alone.
+      BOLBAHI_API_KEY: ${BOLBAHI_API_KEY:-}
+      BOLBAHI_LLM_PROVIDER: ${BOLBAHI_LLM_PROVIDER:-}
+      BOLBAHI_LLM_MODEL: ${BOLBAHI_LLM_MODEL:-}
+    restart: unless-stopped

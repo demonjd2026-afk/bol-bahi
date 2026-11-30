@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f5f0">
-  <meta name="description" content="A voice-first Hindi ledger for self-help groups.">
+  <meta name="description" content="A voice-first ledger for women’s self-help groups in Hindi, Bengali, Telugu, Tamil, Kannada and Malayalam.">
   <title>Bol Bahi · बोल बही</title>
+  <link rel="icon" href="./src/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./src/styles.css">
 </head>
 <body>
@@ -13,19 +14,22 @@
     <div class="top-inner">
       <button class="brand" id="home-link" aria-label="Bol Bahi home">
         <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-        <span><strong>Bol Bahi<span>.</span></strong><small lang="hi">बोल बही</small></span>
+        <span><strong>Bol Bahi<span>.</span></strong><small lang="hi" id="brand-sub">बोल बही</small></span>
       </button>
-      <label class="form-language">
-        <span class="sr-only">Voice language / भाषा / ভাষা</span>
+      <p class="top-note" id="top-note">Voice-first ledger for self-help groups</p>
+      <label class="form-language" id="language-field">
+        <span class="sr-only">Voice language / भाषा / ভাষা / భాష / மொழி / ಭಾಷೆ / ഭാഷ</span>
         <select id="language"><option value="hi-IN" lang="hi">हिन्दी</option><option value="bn-IN" lang="bn">বাংলা</option></select>
       </label>
     </div>
   </header>
   <main>
+    <ol class="steps" id="steps" hidden></ol>
     <div class="page-heading">
       <div class="eyebrow" lang="hi"><span class="group-icon" aria-hidden="true"><i></i><i></i><i></i></span> <span id="group-name">सखी · नमूना समूह</span></div>
       <h1 id="screen-heading" tabindex="-1" lang="hi">बोलने वाली बही<span>.</span></h1>
       <p id="screen-subheading" lang="hi">अपना पैसा। अपना हिसाब। अपनी आवाज़।</p>
+      <div class="chips" id="language-chips" role="group" aria-label="Voice language"></div>
     </div>
 
     <div class="workspace">
@@ -42,6 +46,7 @@
             </button>
           </div>
           <div class="assistant-reply" id="prompt" lang="hi" aria-live="polite"></div>
+          <div class="proposal" id="proposal" lang="hi" hidden></div>
           <p class="mic-hint" id="mic-hint" lang="hi">बोलने के लिए माइक दबाइए।</p>
         </div>
         <div class="transcript">
@@ -87,6 +92,12 @@
       </details>
     </section>
   </main>
+  <footer class="footnote">
+    <span>Fictional demo data</span>
+    <span>Records stay in this browser</span>
+    <span id="assist-status">AI assist: checking…</span>
+    <a href="https://github.com/demonjd2026-afk/bol-bahi" rel="noopener">Source on GitHub</a>
+  </footer>
   <script type="module" src="./src/app.mjs"></script>
 </body>
 </html>
