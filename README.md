@@ -6,6 +6,8 @@ Bol Bahi is a voice-first ledger for women's self-help groups. A member says her
 
 It works by voice in six languages: Hindi, Bengali, Telugu, Tamil, Kannada and Malayalam. The demo starts with five fictional members. It needs no API key, no account and no packages. An optional AI assist can be switched on with one key.
 
+**Live app:** https://bol-bahi-kf5q.onrender.com/ (free hosting, so the first load can take up to a minute)
+
 ## Run it with Docker
 
 ```sh
@@ -42,7 +44,7 @@ Then open **http://localhost:8080/**. To use another port, run `PORT=3000 npm st
 | Close | `मीटिंग ख़त्म`, then `200`, then `हाँ` | The app reports a ₹50 shortfall. Say `250` and `हाँ` to close with a matched count. |
 | Balance | `मेरा हिसाब बताओ, सुनीता`, then `निजी` | On Home, a member hears her own balance after a privacy prompt. |
 
-The same meeting in the other six languages is in the [language guide](docs/LANGUAGES.md).
+The same meeting in all six languages is in the [language guide](docs/LANGUAGES.md).
 
 No microphone? Open **Type a demo command** and use the suggested buttons. Typed commands go through exactly the same checks as speech. If you use Wispr Flow, dictate into that field and press **Send**.
 
