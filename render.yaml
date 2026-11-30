@@ -9,3 +9,5 @@ services:
     envVars:
       - key: BOLBAHI_API_KEY
         sync: false
+      - key: BOLBAHI_LLM_PROVIDER
+        value: anthropic
