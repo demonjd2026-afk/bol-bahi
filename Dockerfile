@@ -1,7 +1,7 @@
 # Bol Bahi runs as a static app behind a small Node server. No packages are installed.
 FROM node:22-alpine
 WORKDIR /app
-COPY package.json server.mjs index.html ./
+COPY package.json server.mjs assist.mjs index.html ./
 COPY scripts ./scripts
 COPY src ./src
 RUN node scripts/build.mjs

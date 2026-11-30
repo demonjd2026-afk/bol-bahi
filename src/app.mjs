@@ -1,3 +1,4 @@
+import { askAssist, assistAvailable, rebuild } from './assist.mjs';
 import { getInterface, languageOptions } from './interface.mjs';
 import { activeEntries, balances, emptyLedger, entryId, LedgerFlow, localDate, meetingLoans, meetingTotal, members } from './ledger.mjs';
 import { memoryArea, openLedgerStorage, storageKey } from './storage.mjs';
@@ -46,6 +47,10 @@ let busy = false;
 let demoActive = false;
 let currentStatus = 'off';
 let voiceless = false;
+let assistOn = false;
+// The entry the model helped read, and the entry just saved, for the card under the mic.
+let assisted = false;
+let lastSaved = null;
 
 const languageSelect = byId('language');
 languageSelect.replaceChildren(...languageOptions.map(([tag, label]) => {
@@ -131,6 +136,8 @@ function interrupt() {
   demoActive = false;
   voice.stop();
   flow.interrupt();
+  assisted = false;
+  lastSaved = null;
   heard.textContent = '—';
   render();
 }
@@ -142,8 +149,11 @@ async function transition(change) {
   const previous = flow.screen;
   try {
     const update = () => ticket === generation ? change() : null;
+    const before = flow.data.entries.length;
     const reply = await (storage ? storage.run(update) : update());
     if (!reply || ticket !== generation) return;
+    lastSaved = flow.data.entries.length > before ? flow.data.entries.at(-1) : null;
+    if (!flow.pending) assisted = false;
     clearTimers();
     render();
     if (flow.screen !== previous) byId('screen-heading').focus({ preventScroll: true });
@@ -165,10 +175,26 @@ async function transition(change) {
   }
 }
 
-function dispatch(text, confidence) {
+async function dispatch(text, confidence) {
   if (busy) return;
   heard.textContent = text.trim() || '—';
-  transition(() => flow.heard(text, confidence));
+  assisted = false;
+  if (!assistOn || !flow.needsHelp(text, confidence)) {
+    transition(() => flow.heard(text, confidence));
+    return;
+  }
+  // The rules could not read this entry. Ask the model which words name the member and
+  // the amounts, then hand a plain sentence built from those words back to the rules.
+  busy = true;
+  const ticket = generation;
+  const tag = flow.language.tag;
+  byId('assist-status').textContent = 'AI assist: reading…';
+  const sentence = rebuild(text, await askAssist(text, tag), flow.language.labels);
+  byId('assist-status').textContent = 'AI assist: on';
+  busy = false;
+  if (ticket !== generation || flow.language.tag !== tag) return;
+  assisted = Boolean(sentence);
+  transition(() => flow.heard(sentence ?? text, sentence ? undefined : confidence));
 }
 
 function submitDemo(text) {
@@ -240,18 +266,23 @@ function renderLedger() {
 function renderProposal() {
   const box = byId('proposal');
   const pending = flow.pending;
-  const show = flow.screen === 'meeting' && pending?.member && pending.values &&
+  const waiting = flow.screen === 'meeting' && pending?.member && pending.values &&
     ['confirm', 'approve', 'sure', 'duplicate'].includes(flow.phase);
-  box.hidden = !show;
-  if (!show) {
+  const saved = !waiting && flow.screen === 'meeting' && flow.phase === 'entries' ? lastSaved : null;
+  box.hidden = !waiting && !saved;
+  box.classList.toggle('saved', Boolean(saved));
+  if (box.hidden) {
     box.replaceChildren();
     return;
   }
-  const { member, values } = pending;
+  const member = waiting ? pending.member : members.find(person => person.id === saved.member);
+  // After saving, the balances already include the entry, so nothing more is added.
+  const values = waiting ? pending.values : saved.values;
   const current = balances(flow.data)[member.id];
   const labels = flow.language.labels;
   const head = element('div', null, 'proposal-head');
-  head.append(element('strong', flow.name(member)), element('span', ui.pending, 'proposal-tag'));
+  head.append(element('strong', flow.name(member)),
+    element('span', waiting ? ui.pending : '✓', waiting ? 'proposal-tag' : 'proposal-tag done'));
   const amounts = element('div', null, 'proposal-amounts');
   for (const kind of Object.keys(labels)) {
     if (values[kind] == null) continue;
@@ -259,10 +290,26 @@ function renderProposal() {
     line.append(element('span', labels[kind]), element('b', rupees(values[kind])));
     amounts.append(line);
   }
-  const saving = current.saving + (values.saving ?? 0);
-  const loan = Math.max(0, current.loan + (values.loan ?? 0) - (values.repayment ?? 0));
+  const saving = waiting ? current.saving + (values.saving ?? 0) : current.saving;
+  const loan = waiting ? Math.max(0, current.loan + (values.loan ?? 0) - (values.repayment ?? 0)) : current.loan;
   const after = element('p', `${ui.after} · ${ui.text['saving-label']} ${rupees(saving)} · ${ui.text['loan-label']} ${rupees(loan)}`, 'proposal-after');
   box.replaceChildren(head, amounts, after);
+  if (waiting && assisted) box.append(element('p', 'AI helped read this sentence. Check the readback before you answer.', 'proposal-note'));
+}
+
+// Where the meeting is: roll call, entries, cash count, closed.
+function renderSteps() {
+  const steps = byId('steps');
+  steps.hidden = flow.screen !== 'meeting';
+  if (steps.hidden) return;
+  const stage = flow.data.meeting?.stage ?? 'attendance';
+  const order = ['attendance', 'entries', 'reconciling', 'closed'];
+  const names = [ui.rollCall, ui.text['today-label'], ui.cashCount, ui.closed];
+  steps.replaceChildren(...order.map((key, index) => {
+    const item = element('li', names[index], index < order.indexOf(stage) ? 'done' : key === stage ? 'current' : '');
+    if (key === stage) item.setAttribute('aria-current', 'step');
+    return item;
+  }));
 }
 
 function renderChips() {
@@ -353,6 +400,7 @@ function render() {
   renderGuide();
   renderProposal();
   renderChips();
+  renderSteps();
   if (meeting) renderLedger();
   else byId('ledger-rows').replaceChildren();
 }
@@ -446,3 +494,9 @@ if (!storage) showNotice('बही उपलब्ध नहीं है। Th
 else if (sessionOnly) showNotice('This browser blocks site storage. Entries last until this tab is closed.');
 else if (!window.isSecureContext) showNotice('The microphone needs HTTPS or localhost. Type a demo command to try the full flow here.');
 if (!window.isSecureContext || !voice.supported) byId('demo').open = true;
+
+// AI assist is on only when the server has a key. Otherwise the app runs on its rules alone.
+assistAvailable().then(on => {
+  assistOn = on;
+  byId('assist-status').textContent = on ? 'AI assist: on' : 'AI assist: key not set';
+});

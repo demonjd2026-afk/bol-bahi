@@ -4,7 +4,8 @@
 
 | Verification | Result | Evidence |
 | --- | --- | --- |
-| `npm test` | 48 tests passed | Ledger and parsing, storage, simulated browser speech, the static server, and the six languages. |
+| `npm test` | 58 tests passed | Ledger and parsing, storage, simulated browser speech, the static server, the AI assist and the six languages. |
+| AI assist | Passed against simulated provider replies | No key, provider detection, OpenAI-style and Anthropic-style calls, invented or malformed replies refused, other-site and oversized requests refused, provider failures hidden, per-caller and daily limits, and an assisted sentence still needing readback and confirmation. Not tested against a real provider. |
 | Whole meeting per language | Passed for all six | Each language runs roll call, deposit, readback, repeat challenge, loan approval, reversal, large-amount check, missing amount, shortfall, recount, receipt and private balance, using the phrases shown on screen. |
 | Vocabulary integrity | Passed | No word is both a number and a command, no alias maps to two meanings across languages, and no member name clashes with a command or another member. |
 | Number words | Passed | 57 spoken amounts, including joined forms, native digits and spellings checked against published number tables, plus 9 conflicting inputs that must be refused. |

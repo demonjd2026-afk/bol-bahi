@@ -4,7 +4,7 @@
 
 Bol Bahi is a voice-first ledger for women's self-help groups. A member says her name and what she paid. The phone reads the entry and her new balance back to her, and saves it only after she says yes. At the end of the meeting the group counts the cash aloud and the app says whether it matches the book.
 
-It works by voice in six languages: Hindi, Bengali, Telugu, Tamil, Kannada and Malayalam. The demo starts with five fictional members. There are no API keys, no accounts and no packages to install.
+It works by voice in six languages: Hindi, Bengali, Telugu, Tamil, Kannada and Malayalam. The demo starts with five fictional members. It needs no API key, no account and no packages. An optional AI assist can be switched on with one key.
 
 ## Run it with Docker
 
@@ -48,6 +48,32 @@ No microphone? Open **Type a demo command** and use the suggested buttons. Typed
 
 The microphone needs HTTPS or `localhost`. Speech recognition and spoken replies come from the browser and the device, so they need a recent Chrome and an installed voice for the chosen language. Chrome may send audio to its online speech service.
 
+## Optional AI assist
+
+The built-in rules read most entries on their own. For a sentence they cannot read, such as `Sunita ne aaj pachaas diye bachat mein`, the app can ask a language model for help when a key is configured.
+
+- The model only points at words in the sentence: which words name the member, which give the amount, and whether it is savings, a repayment or a loan. It never returns a number, a balance or a decision.
+- The server and the browser both check that every word it points at was really in the sentence. The usual rules then read the name and the amount themselves.
+- The entry still gets the spoken readback and needs a spoken yes. The card says when AI helped.
+- The footer shows **AI assist: on** or **AI assist: key not set**. Without a key nothing is sent anywhere and the app works as before.
+
+To switch it on locally, copy `.env.example` to `.env` and set `BOLBAHI_API_KEY`. OpenAI, Gemini and Anthropic keys are recognised from the key itself. Set `BOLBAHI_LLM_PROVIDER` or `BOLBAHI_LLM_MODEL` to override. When it is on, the text of an unclear sentence is sent to that provider. Use fictional data.
+
+## Deploy to Render
+
+1. In Render choose **New → Blueprint** and pick this repository. `render.yaml` builds the Dockerfile.
+2. When Render asks for `BOLBAHI_API_KEY`, paste the key there. It is stored by Render and never enters the repository.
+3. Open the service URL. Render serves it over HTTPS, so the microphone works.
+
+The free plan sleeps when idle, so the first visit after a pause can take a while.
+
+## Security
+
+- No third-party packages, in the browser or on the server, so there is nothing for `npm audit` to flag.
+- The API key lives only in a server environment variable. It is never sent to the browser, logged or returned in an error.
+- The assist endpoint accepts only small JSON posts from the app's own pages, limits each caller to 12 requests a minute and all callers to 600 a day, and gives up on the provider after 8 seconds.
+- Strict content security policy, no inline scripts, no cookies, no user accounts. Files outside the app folder and dotfiles are never served.
+
 ## Why it is safe to trust with money
 
 - Speech only proposes an entry. A rule-based parser reads the name, the amount and the type. No AI model calculates or writes a balance.
@@ -60,7 +86,7 @@ The microphone needs HTTPS or `localhost`. Speech recognition and spoken replies
 ## Test and evaluate
 
 ```sh
-npm test            # 48 tests: ledger, parser, storage, speech events, server, all six languages
+npm test            # 58 tests: ledger, parser, storage, speech events, server, AI assist, all six languages
 npm run eval:voice  # 49 fixed utterances scored for exact member, amount and next step
 npm run eval:noise  # the same utterances with simulated recognition errors
 npm run build       # writes the static app to dist/
@@ -76,7 +102,8 @@ npm run build       # writes the static app to dist/
 - `src/ledger.mjs`: the conversation and every accounting rule.
 - `src/languages.mjs`, `src/interface.mjs`, `src/bengali.mjs`, `src/locales/`: prompts, screen text and vocabulary for each language.
 - `src/storage.mjs`: validated local storage that refuses stale or damaged data.
-- `server.mjs`, `Dockerfile`, `docker-compose.yml`: a small dependency-free server on port 8080.
+- `server.mjs`, `Dockerfile`, `docker-compose.yml`, `render.yaml`: a small dependency-free server on port 8080.
+- `assist.mjs`, `src/assist.mjs`: the optional AI assist, server side and browser side.
 
 Records stay in the browser on the device. Use fictional data only. See [known limitations](docs/KNOWN_LIMITATIONS.md).
 

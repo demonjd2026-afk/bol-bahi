@@ -266,6 +266,21 @@ export class LedgerFlow {
     return this.identify(words, 'entry');
   }
 
+  // True when a meeting entry was heard clearly enough to try, but the rules cannot read it:
+  // no payment word, no recognisable member, or amounts they cannot place. Commands, replies
+  // to a question and low-confidence speech never qualify.
+  needsHelp(text, confidence) {
+    if (this.screen !== 'meeting' || this.phase !== 'entries' || this.pending) return false;
+    if (confidence != null && (!Number.isFinite(confidence) || confidence < 0.45)) return false;
+    const words = text.length <= 300 ? clean(tokens(text)) : [];
+    if (words.length < 3) return false;
+    if (!words.some(word => kinds.includes(word))) return true;
+    const match = findMember(words);
+    if (!match.member) return !match.choices.length;
+    const values = paymentParts(match.rest);
+    return !values || Object.values(values).filter(value => value === null).length > 1;
+  }
+
   identify(words, action) {
     const match = findMember(words);
     if (match.member) return this.withName(match.member, match.rest, action);
