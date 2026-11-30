@@ -18,7 +18,7 @@ The two-screen flow is unchanged, with five fictional members. One tap starts th
 
 1. Rehearse the [demo](DEMO_SCRIPT.md) on a real Android phone with the microphone, in Hindi and at least one new language. Check that the device has a voice for each language shown.
 2. Have native speakers review the four new languages. They were written for the prototype and verified only by automated tests.
-3. Try the AI assist with a real key. It has only been tested against simulated replies.
+3. Measure the AI assist. It answers on the deployed app with a Claude key, but its accuracy has not been measured.
 4. Record the demo video, write the pitch deck and submit on the dashboard. See the [submission brief](HACKATHON_SUBMISSION.md).
 4. Optional: publish the static build to an HTTPS host for the live link.
 
