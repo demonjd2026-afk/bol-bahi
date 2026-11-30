@@ -4,12 +4,15 @@ import { fusedNumbers, scaled } from './compose.mjs';
 const units = 'பூஜ்யம் ஒன்று இரண்டு மூன்று நான்கு ஐந்து ஆறு ஏழு எட்டு ஒன்பது பத்து பதினொன்று பன்னிரண்டு பதின்மூன்று பதினான்கு பதினைந்து பதினாறு பதினேழு பதினெட்டு பத்தொன்பது'.split(' ');
 const tens = [['இருபது', 20], ['முப்பது', 30], ['நாற்பது', 40], ['ஐம்பது', 50], ['அறுபது', 60], ['எழுபது', 70], ['எண்பது', 80], ['தொண்ணூறு', 90]];
 const stems = [['இருபத்து', 20], ['முப்பத்து', 30], ['நாற்பத்து', 40], ['ஐம்பத்து', 50], ['அறுபத்து', 60], ['எழுபத்து', 70], ['எண்பத்து', 80], ['தொண்ணூற்று', 90]];
+// Everyday speech often uses an "i" stem instead: இருபத்தி ஒன்று.
+const spokenStems = stems.map(([stem, value]) => [`${stem.slice(0, -1)}ி`, value]);
 const fused = fusedNumbers({
-  tens: stems,
+  tens: [...stems, ...spokenStems],
   units: units.slice(1, 10),
   signs: { 'ஒ': 'ொ', 'இ': 'ி', 'ஐ': 'ை', 'ஆ': 'ா', 'ஏ': 'ே', 'எ': 'ெ' },
-  // Before a vowel the stem drops its final "u" and takes the vowel sign.
-  join: (stem, unit, tail) => tail ? [stem.slice(0, -1) + tail] : [stem + unit],
+  // Before a vowel the "u" stem drops its final "u" and takes the vowel sign.
+  // Engines also write the two parts simply joined, so that form is accepted too.
+  join: (stem, unit, tail) => tail && stem.endsWith('ு') ? [stem.slice(0, -1) + tail, stem + unit] : [stem + unit],
 });
 
 export default {
@@ -22,8 +25,10 @@ export default {
     poonam: ['பூனத்துக்கு', 'பூனமுக்கு'],
   },
   lexicon: {
-    numbers: [...units.map((word, value) => [word, value]), ...tens, ...stems, ...fused, ['ஒரு', 1]],
-    additiveTens: stems.map(([word]) => word),
+    numbers: [...units.map((word, value) => [word, value]), ...tens, ...stems, ...spokenStems, ...fused,
+      ['ஒரு', 1], ['சுழியம்', 0], ['பூஜ்ஜியம்', 0], ['பூச்சியம்', 0], ['பனிரண்டு', 12], ['பதிமூன்று', 13],
+      ['பதிநான்கு', 14], ['தொன்னூறு', 90]],
+    additiveTens: [...stems, ...spokenStems].map(([word]) => word),
     compounds: {
       ...scaled('hundred', { 'இருநூறு': 2, 'முன்னூறு': 3, 'முந்நூறு': 3, 'நானூறு': 4, 'ஐநூறு': 5, 'ஐந்நூறு': 5, 'அறுநூறு': 6, 'எழுநூறு': 7, 'எண்ணூறு': 8, 'தொள்ளாயிரம்': 9 }),
       ...scaled('thousand', { 'இரண்டாயிரம்': 2, 'மூவாயிரம்': 3, 'நான்காயிரம்': 4, 'நாலாயிரம்': 4, 'ஐயாயிரம்': 5, 'ஐந்தாயிரம்': 5, 'ஆறாயிரம்': 6, 'ஏழாயிரம்': 7, 'எட்டாயிரம்': 8, 'ஒன்பதாயிரம்': 9, 'பத்தாயிரம்': 10 }),
@@ -51,8 +56,8 @@ export default {
       count: 'எண்ணினேன் எண்ணியது',
       difference: 'வித்தியாசம்',
       note: 'பதிவு',
-      hundred: 'நூறு நூற்று',
-      thousand: 'ஆயிரம் ஆயிரத்து',
+      hundred: 'நூறு நூற்று நூற்றி',
+      thousand: 'ஆயிரம் ஆயிரத்து ஆயிரத்தி',
       lakh: 'லட்சம் இலட்சம்',
       and: 'மற்றும்',
       home: 'வீட்டுக்கு வீடு',

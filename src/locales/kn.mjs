@@ -2,7 +2,9 @@ import { fusedNumbers, scaled } from './compose.mjs';
 
 // Kannada. 21 to 99 fuse the tens with the unit: ಇಪ್ಪತ್ತು + ಐದು → ಇಪ್ಪತ್ತೈದು.
 const units = 'ಸೊನ್ನೆ ಒಂದು ಎರಡು ಮೂರು ನಾಲ್ಕು ಐದು ಆರು ಏಳು ಎಂಟು ಒಂಬತ್ತು ಹತ್ತು ಹನ್ನೊಂದು ಹನ್ನೆರಡು ಹದಿಮೂರು ಹದಿನಾಲ್ಕು ಹದಿನೈದು ಹದಿನಾರು ಹದಿನೇಳು ಹದಿನೆಂಟು ಹತ್ತೊಂಬತ್ತು'.split(' ');
-const tens = [['ಇಪ್ಪತ್ತು', 20], ['ಮೂವತ್ತು', 30], ['ನಲವತ್ತು', 40], ['ಐವತ್ತು', 50], ['ಅರವತ್ತು', 60], ['ಎಪ್ಪತ್ತು', 70], ['ಎಂಬತ್ತು', 80], ['ತೊಂಬತ್ತು', 90]];
+const tens = [['ಇಪ್ಪತ್ತು', 20], ['ಮೂವತ್ತು', 30], ['ನಲವತ್ತು', 40], ['ಐವತ್ತು', 50], ['ಅರವತ್ತು', 60], ['ಅರುವತ್ತು', 60], ['ಎಪ್ಪತ್ತು', 70], ['ಎಂಬತ್ತು', 80], ['ತೊಂಬತ್ತು', 90]];
+// Written apart, the tens lose their final vowel: ಇಪ್ಪತ್ತ್ ಒಂದು.
+const stems = tens.flatMap(([word, value]) => [[word.slice(0, -1), value], [`${word.slice(0, -1)}್`, value]]);
 const fused = fusedNumbers({
   tens,
   units: units.slice(1, 10),
@@ -23,7 +25,8 @@ export default {
     poonam: ['ಪೂನಂಗೆ', 'ಪೂನಮ್', 'ಪೂನಮ್‌ಗೆ'],
   },
   lexicon: {
-    numbers: [...units.map((word, value) => [word, value]), ...tens, ...fused],
+    numbers: [...units.map((word, value) => [word, value]), ...tens, ...stems, ...fused, ['ಅಯ್ದು', 5]],
+    additiveTens: stems.map(([word]) => word),
     compounds: {
       ...scaled('hundred', { 'ಇನ್ನೂರು': 2, 'ಮುನ್ನೂರು': 3, 'ನಾನೂರು': 4, 'ಐನೂರು': 5, 'ಆರುನೂರು': 6, 'ಏಳುನೂರು': 7, 'ಎಂಟುನೂರು': 8, 'ಒಂಬೈನೂರು': 9 }),
       'ಎಣಿಸದೆ': ['without', 'count'],

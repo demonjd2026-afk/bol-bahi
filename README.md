@@ -61,11 +61,12 @@ The microphone needs HTTPS or `localhost`. Speech recognition and spoken replies
 
 ```sh
 npm test            # 48 tests: ledger, parser, storage, speech events, server, all seven languages
-npm run eval:voice  # 52 fixed utterances scored for exact member, amount and next step
+npm run eval:voice  # 58 fixed utterances scored for exact member, amount and next step
+npm run eval:noise  # the same utterances with simulated recognition errors
 npm run build       # writes the static app to dist/
 ```
 
-`npm run eval:voice` scores reference text. It does not test audio or a speech provider. It can also score transcripts from any speech engine against the same cases. See the [voice evaluation guide](docs/VOICE_EVALUATION.md) and the [test report](docs/TEST_REPORT.md).
+`npm run eval:voice` and `npm run eval:noise` score text. They do not test audio or a speech provider. It can also score transcripts from any speech engine against the same cases. See the [voice evaluation guide](docs/VOICE_EVALUATION.md) and the [test report](docs/TEST_REPORT.md).
 
 ## How it is built
 

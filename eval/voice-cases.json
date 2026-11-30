@@ -50,5 +50,11 @@
   {"id":"odia-missing-amount","locale":"or-IN","reference":"ପୁନମ ସଞ୍ଚୟ","expected":{"outcome":"clarify","field":"amount"}},
   {"id":"odia-similar-name","locale":"or-IN","reference":"ସୁନିତ ପଚାଶ ସଞ୍ଚୟ","expected":{"outcome":"clarify","field":"name"}},
   {"id":"odia-overpayment","locale":"or-IN","reference":"ପୁନମ ହଜାରେ ଟଙ୍କା କିସ୍ତି","expected":{"outcome":"proposal","member":"poonam","values":{"repayment":1000},"step":"sure"}},
-  {"id":"odia-unknown-number-word","locale":"or-IN","reference":"ସୁନୀତା ଏକାବନ ଟଙ୍କା ସଞ୍ଚୟ","expected":{"outcome":"clarify","field":"amount"}}
+  {"id":"odia-two-digit-word","locale":"or-IN","reference":"ସୁନୀତା ଏକାବନ ଟଙ୍କା ସଞ୍ଚୟ","expected":{"outcome":"proposal","member":"sunita","values":{"saving":51},"step":"confirm"}},
+  {"id":"odia-vague-amount","locale":"or-IN","reference":"ସୁନୀତା କିଛି ଟଙ୍କା ସଞ୍ଚୟ","expected":{"outcome":"clarify","field":"amount"}},
+  {"id":"odia-hundred-form","locale":"or-IN","reference":"ରେଖା ଦୁଇ ଶହେ ଟଙ୍କା ସଞ୍ଚୟ","expected":{"outcome":"proposal","member":"rekha","values":{"saving":200},"step":"confirm"}},
+  {"id":"telugu-vague-amount","locale":"te-IN","reference":"సునీత కొంచెం పొదుపు","expected":{"outcome":"clarify","field":"amount"}},
+  {"id":"tamil-spoken-number","locale":"ta-IN","reference":"ரேகா இருபத்தி ஐந்து ரூபாய் சேமிப்பு","expected":{"outcome":"proposal","member":"rekha","values":{"saving":25},"step":"confirm"}},
+  {"id":"kannada-vague-amount","locale":"kn-IN","reference":"ಸುನೀತಾ ಸ್ವಲ್ಪ ಉಳಿತಾಯ","expected":{"outcome":"clarify","field":"amount"}},
+  {"id":"malayalam-unjoined-number","locale":"ml-IN","reference":"രേഖ ഇരുപത്തിഅഞ്ചു രൂപ സമ്പാദ്യം","expected":{"outcome":"proposal","member":"rekha","values":{"saving":25},"step":"confirm"}}
 ]

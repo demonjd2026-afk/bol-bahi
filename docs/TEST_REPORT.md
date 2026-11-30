@@ -7,14 +7,15 @@
 | `npm test` | 48 tests passed | Ledger and parsing, storage, simulated browser speech, the static server, and the seven languages. |
 | Whole meeting per language | Passed for all seven | Each language runs roll call, deposit, readback, repeat challenge, loan approval, reversal, large-amount check, missing amount, shortfall, recount, receipt and private balance, using the phrases shown on screen. |
 | Vocabulary integrity | Passed | No word is both a number and a command, no alias maps to two meanings across languages, and no member name clashes with a command or another member. |
-| Number words | Passed | 45 spoken amounts across the five new languages, including joined forms and native digits, plus 11 conflicting inputs that must be refused. |
+| Number words | Passed | 73 spoken amounts across the five new languages, including joined forms, native digits and spellings checked against published number tables, plus 12 conflicting inputs that must be refused. |
 | Refusals | Passed | Two amounts, no name, two members, no payment type, unknown number words, a loan mixed with a deposit, negative amounts, over-long input and low recognition confidence never produce a saved entry. |
-| `npm run eval:voice` | 52 reference utterances passed, 0 wrong proposals | Hindi 10, Bengali 3, Telugu 8, Tamil 8, Kannada 8, Malayalam 8, Odia 7. Checks exact member, rupees and next step. Reference text only. No recorded audio or speech provider was tested. |
+| `npm run eval:voice` | 58 of 58 reference utterances, 0 wrong proposals | Hindi 10, Bengali 3, Telugu 9, Tamil 9, Kannada 9, Malayalam 9, Odia 9. Exact match 100%, intent accuracy 100%, slot F1 100%. Reference text only. No recorded audio or speech provider was tested. |
+| `npm run eval:noise` | 6,379 utterances with one injected error each | 31.9% gave the same result, 65.7% led to a question or retry, 2.4% produced a readback with a wrong member or amount. Dropping a word caused most of those (10.1% of that error type). Every one of them still needs the member's spoken confirmation before it is saved. See the [voice evaluation guide](VOICE_EVALUATION.md). |
 | `npm run build` | Passed | Static files in `dist/`, no dependencies. |
 | `docker compose up` | Passed | Image built from `node:22-alpine`, container reported healthy, main screen and modules served on port 8080. |
 | Built app in headless Chrome, 375 × 812 | Passed for the typed path in all seven languages | Roll call, a confirmed deposit, the ₹50 shortfall and the matched ₹250 recount, with no console errors and no horizontal overflow. Run against `localhost`, the Docker container and a plain HTTP address. |
 | Speech recognizer lifecycle | Simulated only | Fake Web Speech events cover permission denial, missing end event, stale and duplicate finals, playback failure and automatic rearming. |
-| Real speech and speaker playback | Pending | Needs Android Chrome, a real microphone and an installed voice per language. Test several speakers, background noise and speaker echo. |
+| Real speech and speaker playback | Pending | Needs Android Chrome, a real microphone and an installed voice per language. Test several speakers, background noise and speaker echo. Odia is not in Google's published speech-to-text language list, so expect Odia recognition to be unavailable in Chrome. |
 | Native-speaker review of new languages | Pending | Telugu, Tamil, Kannada, Malayalam and Odia text has not been reviewed by native speakers. |
 | Accessibility | Partial | Accessible control names, live state, keyboard targets and focus styles. Screen-reader and low-literacy user tests pending. |
 | Hosting | Local and container only | A public HTTPS link is optional and has not been published. |

@@ -10,10 +10,11 @@ The two-screen flow is unchanged, with five fictional members. One tap starts th
 - **Seven languages.** Telugu, Tamil, Kannada, Malayalam and Odia join Hindi and Bengali, each with spoken prompts, screen text, member names and a number vocabulary. See the [language guide](LANGUAGES.md).
 - **Works on any address.** Opened over plain HTTP on a non-localhost address, the app previously could not start a meeting, because the browser withholds Web Locks and `crypto.randomUUID` there. Both now have fallbacks, so the typed path works everywhere. The microphone itself still needs HTTPS or localhost, and the app says so.
 - **Parser fixes.** Bengali `নয়` now reads as nine. Zero-width joiners and older Malayalam spellings from speech engines no longer split or hide words. Digits in every supported script are read.
-- **More checks.** [48 automated tests and 52 evaluation utterances](TEST_REPORT.md) pass, including a whole meeting in each language and a test that no word carries two meanings across languages.
+- **More checks.** [48 automated tests and 58 evaluation utterances](TEST_REPORT.md) pass, including a whole meeting in each language and a test that no word carries two meanings across languages.
 
 ## Still open
 
+0. Odia by voice is unlikely to work in Chrome. Google's published speech-to-text language list, which Chrome's recognizer follows, has no Odia entry. Odia works through the typed path. Do not plan to show Odia by voice.
 1. Rehearse the [demo](DEMO_SCRIPT.md) on a real Android phone with the microphone, in Hindi and at least one new language. Check that the device has a voice for each language shown.
 2. Have native speakers review the five new languages. They were written for the prototype and verified only by automated tests.
 3. Record the demo video, write the pitch deck and submit on the dashboard. See the [submission brief](HACKATHON_SUBMISSION.md).

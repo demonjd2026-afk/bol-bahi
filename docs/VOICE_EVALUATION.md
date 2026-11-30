@@ -21,6 +21,25 @@ Bol Bahi’s differentiator is that members can hear and dispute their own entri
    npm run eval:voice -- /path/to/provider-transcripts.json
    ```
 
+## What the evaluator reports
+
+- **Exact match.** The share of utterances where the whole result is right: the next step, the member and every amount. This is the strict joint measure used for spoken language understanding. [SLU survey](https://arxiv.org/abs/2103.03095) · [SLURP](https://arxiv.org/abs/2011.13205)
+- **Intent accuracy and slot F1.** Whether the app chose the right next step, and precision and recall over the member and amount fields.
+- **Wrong proposals.** A readback that names the wrong member or amount, or an unexpected command. This is the safety number and the target is zero on clean text.
+- **Word and character error rate.** Printed when you supply transcripts, comparing each transcript with the reference text. Published Indian-language benchmarks such as [Vistaar](https://github.com/AI4Bharat/vistaar) report word error rates that differ widely by language, domain and engine, so measure the engine you plan to use on meeting speech before quoting any accuracy.
+
+## Simulated recognition errors
+
+```sh
+npm run eval:noise
+```
+
+This injects one error into each reference utterance (a dropped, repeated, swapped or joined word, or a dropped or swapped character) with a fixed seed, and reports how often the result is unchanged, becomes a question or retry, or becomes a wrong proposal. On 30 November 2026 it ran 6,379 utterances: 31.9% unchanged, 65.7% asked again, 2.4% wrong proposal. Dropping a word, usually a number word such as "two" in "two hundred", caused most wrong proposals. The readback and spoken confirmation exist to catch exactly these. This run is text only. It is not a measure of real recognition accuracy.
+
+## Sources checked for the vocabulary
+
+Number words were compared with published tables: [Odia numerals](https://en.wikipedia.org/wiki/Odia_numerals) on Wikipedia for 0 to 99, and Omniglot's number pages for [Tamil](https://www.omniglot.com/language/numbers/tamil.htm), [Kannada](https://www.omniglot.com/language/numbers/kannada.htm) and [Malayalam](https://omniglot.com/language/numbers/malayalam.htm). Telugu forms were compared with [Preply's Telugu number guide](https://preply.com/en/blog/numbers-in-telugu). Spelling variants those pages list were added. Chrome's recognizer follows [Google's speech-to-text language list](https://docs.cloud.google.com/speech-to-text/docs/v1/speech-to-text-supported-languages), which has no Odia entry.
+
 The built-in run uses reference text. The evaluator checks the proposed member, payment type, integer rupees and the required approval or clarification step. It flags wrong proposals or unexpected state changes separately. It works in memory and never sends audio or changes browser records. Record latency, network conditions and actual microphone behavior separately. For browsers or dictation apps that only accept live speech, record those results as separate live-rehearsal evidence.
 
 ## Candidate experiments

@@ -6,7 +6,8 @@
     "dev": "node server.mjs .",
     "test": "node --test",
     "eval:voice": "node scripts/evaluate-voice.mjs",
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "eval:noise": "node scripts/evaluate-voice.mjs --noise"
   },
   "engines": {
     "node": ">=22"

@@ -13,7 +13,7 @@ export default {
   },
   lexicon: {
     numbers: [...units.map((word, value) => [word, value]), ...tens,
-      ['ఒక', 1], ['అయిదు', 5], ['ముప్ఫై', 30], ['డెభ్భై', 70]],
+      ['ఒక', 1], ['నాల్గు', 4], ['అయిదు', 5], ['పద్ధెనిమిది', 18], ['పందొమ్మిది', 19], ['ముప్ఫై', 30], ['డెభ్భై', 70]],
     additiveTens: tens.map(([word]) => word),
     compounds: { 'లెక్కించకుండా': ['without', 'count'], 'లెక్కపెట్టకుండా': ['without', 'count'] },
     aliases: {
@@ -38,7 +38,7 @@ export default {
       count: 'లెక్కించాను లెక్కపెట్టాను',
       difference: 'తేడా',
       note: 'నమోదు',
-      hundred: 'వంద వందలు వందల నూరు',
+      hundred: 'వంద వందలు వందల నూరు నూట',
       thousand: 'వేయి వెయ్యి వేలు వేల',
       lakh: 'లక్ష లక్షలు లక్షల',
       and: 'మరియు',

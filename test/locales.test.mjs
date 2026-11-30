@@ -110,6 +110,14 @@ test('number words parse to exact rupees in every new language', () => {
     // Odia
     ['ପଚାଶ', 50], ['ଦୁଇ ଶହ', 200], ['ପାଞ୍ଚ ହଜାର', 5000], ['ଶହେ', 100], ['ହଜାରେ', 1000],
     ['ଏକ ହଜାର ପାଞ୍ଚ ଶହ', 1500], ['କୋଡ଼ିଏ', 20], ['୫୦', 50],
+    // Forms checked against published number tables (see docs/VOICE_EVALUATION.md)
+    ['ଦୁଇ ଶହେ', 200], ['ପାଞ୍ଚ ଶହେ', 500], ['ଏକାବନ', 51], ['ଉଣେଇଶି', 19], ['ପଚିଶି', 25], ['ଅନେଶୋତ', 99],
+    ['ପଞ୍ଚସ୍ତରି', 75], ['ଏକ ହଜାର ଦୁଇ ଶହ ପଚାଶ', 1250],
+    ['నూట ఒకటి', 101], ['తొంభై తొమ్మిది', 99], ['యాభై ఎనిమిది', 58], ['పద్నాలుగు', 14],
+    ['இருபத்தி ஒன்று', 21], ['முப்பத்து ஆறு', 36], ['பதிமூன்று', 13], ['தொன்னூறு', 90], ['சுழியம் சுழியம்', null],
+    ['ಇಪ್ಪತ್ತ್ ಒಂದು', 21], ['ಅರುವತ್ತು', 60], ['ತೊಂಬತ್ತೊಂಬತ್ತು', 99], ['ಮುನ್ನೂರು', 300],
+    ['നാല്പത്തിയാറ്', 46], ['തൊണ്ണൂറ്റിമൂന്ന്', 93], ['ഇരുപത്തിഒന്ന്', 21], ['ഇരുപത്തിഅഞ്ചു', 25], ['എണ്പത്', 80],
+    ['അന്പത്', 50], ['പത്തൊമ്പതു', 19],
     // Bengali nine is a number, not the word "no"
     ['নয়', 9],
     // Conflicting or incomplete numbers are refused, never guessed
@@ -260,7 +268,7 @@ test('speech that cannot be trusted never becomes a proposal', () => {
     ['kn-IN', 'ಸುನೀತಾ ಐವತ್ತು ಉಳಿತಾಯ ಐವತ್ತು ಉಳಿತಾಯ'], // repeated kind
     ['ml-IN', 'സുനിത അമ്പത് സമ്പാദ്യം അയ്യായിരം വായ്പ'], // deposit mixed with a loan
     ['or-IN', 'ସୁନୀତା -50 ସଞ୍ଚୟ'],                  // negative amount
-    ['or-IN', 'ସୁନୀତା ଏକାବନ ସଞ୍ଚୟ'],                // number word outside the lexicon
+    ['or-IN', 'ସୁନୀତା କିଛି ସଞ୍ଚୟ'],                 // "some" is not an amount
     ['hi-IN', 'x'.repeat(301)],                     // over-long input
   ]) {
     const { flow, saved } = meeting(locale);

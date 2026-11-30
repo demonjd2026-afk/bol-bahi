@@ -1,8 +1,14 @@
-// Odia. Covers the amounts self-help groups handle most: 0 to 20, round tens, and
-// hundreds, thousands and lakhs. Other two-digit words fall back to a clarifying
-// question, and digits always work. The parser never guesses an unknown number word.
-const units = 'ଶୂନ ଏକ ଦୁଇ ତିନି ଚାରି ପାଞ୍ଚ ଛଅ ସାତ ଆଠ ନଅ ଦଶ ଏଗାର ବାର ତେର ଚଉଦ ପନ୍ଦର ଷୋହଳ ସତର ଅଠର ଉଣେଇଶ କୋଡ଼ିଏ'.split(' ');
-const tens = [['ତିରିଶ', 30], ['ଚାଳିଶ', 40], ['ପଚାଶ', 50], ['ଷାଠିଏ', 60], ['ସତୁରି', 70], ['ଅଶୀ', 80], ['ନବେ', 90]];
+// Odia. Cardinals 0 to 99 follow the table in the Wikipedia article "Odia numerals",
+// with the spelling variants it lists. An unknown number word is never guessed.
+const words = `ଶୂନ ଏକ ଦୁଇ ତିନି ଚାରି ପାଞ୍ଚ ଛଅ ସାତ ଆଠ ନଅ ଦଶ ଏଗାର ବାର ତେର ଚଉଦ ପନ୍ଦର ଷୋହଳ ସତର ଅଠର ଉଣେଇଶି
+କୋଡ଼ିଏ ଏକୋଇଶି ବାଇଶି ତେଇଶି ଚବିଶି ପଚିଶି ଛବିଶି ସତେଇଶି ଅଠେଇଶି ଅଣତିରିଶି
+ତିରିଶ ଏକତିରିଶି ବତିଶି ତେତିଶି ଚଉତିରିଶି ପଞ୍ଚତିରିଶି ଛତିଶି ସଇଁତିରିଶି ଅଠତିରିଶି ଅଣଚାଳିଶି
+ଚାଳିଶ ଏକଚାଳିଶି ବୟାଳିଶି ତେୟାଳିଶି ଚଉରାଳିଶି ପଞ୍ଚଚାଳିଶି ଛୟାଳିଶି ସତଚାଳିଶି ଅଠଚାଳିଶି ଅଣଚାଶ
+ପଚାଶ ଏକାବନ ବାଉନ ତେପନ ଚଉବନ ପଞ୍ଚାବନ ଛପନ ସତାବନ ଅଠାବନ ଅଣଷଠି
+ଷାଠିଏ ଏକଷଠି ବାଷଠି ତେଷଠି ଚଉଷଠି ପଞ୍ଚଷଠି ଛଅଷଠି ସତଷଠି ଅଠଷଠି ଅଣସ୍ତରି
+ସତୁରି ଏକସ୍ତରି ବାସ୍ତରି ତେସ୍ତରି ଚଉସ୍ତରି ପଞ୍ଚସ୍ତରି ଛଅସ୍ତରି ସତସ୍ତରି ଅଠସ୍ତରି ଅଣାଅଶୀ
+ଅଶୀ ଏକାଅଶୀ ବୟାଅଶୀ ତେୟାଅଶୀ ଚଉରାଅଶୀ ପଞ୍ଚାଅଶୀ ଛୟାଅଶୀ ସତାଅଶୀ ଅଠାଅଶୀ ଅଣାନବେ
+ନବେ ଏକାନବେ ବୟାନବେ ତେୟାନବେ ଚଉରାନବେ ପଞ୍ଚାନବେ ଛୟାନବେ ସତାନବେ ଅଠାନବେ ଅନେଶୋତ`.split(/\s+/);
 
 export default {
   tag: 'or-IN',
@@ -13,11 +19,9 @@ export default {
     poonam: ['ପୁନମକୁ', 'ପୂନମ', 'ପୂନମକୁ'],
   },
   lexicon: {
-    numbers: [...units.map((word, value) => [word, value]), ...tens, ['ଶୂନ୍ୟ', 0], ['ପଚିଶ', 25]],
-    compounds: {
-      'ଶହେ': ['1', 'hundred'], 'ହଜାରେ': ['1', 'thousand'],
-      'ନଗଣି': ['without', 'count'],
-    },
+    numbers: [...words.map((word, value) => [word, value]),
+      ['ଶୂନ୍ୟ', 0], ['ଉଣେଇଶ', 19], ['ପଚିଶ', 25], ['ସତୁରୀ', 70], ['ନବ୍ବେ', 90], ['ଅନେଶତ', 99]],
+    compounds: { 'ନଗଣି': ['without', 'count'] },
     aliases: {
       saving: 'ସଞ୍ଚୟ',
       repayment: 'କିସ୍ତି',
@@ -40,8 +44,8 @@ export default {
       count: 'ଗଣିଲି ଗଣିଛି',
       difference: 'ତଫାତ',
       note: 'ଲେଖନ୍ତୁ ଲେଖ',
-      hundred: 'ଶହ',
-      thousand: 'ହଜାର',
+      hundred: 'ଶହ ଶହେ ଶତ',
+      thousand: 'ହଜାର ହଜାରେ ସହସ୍ର',
       lakh: 'ଲକ୍ଷ',
       and: 'ଆଉ',
       home: 'ଘରକୁ ଘର',

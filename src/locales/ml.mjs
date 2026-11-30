@@ -9,8 +9,11 @@ const fused = fusedNumbers({
   units: units.slice(1, 10),
   signs: { 'ഒ': 'ൊ', 'അ': '', 'ആ': 'ാ', 'ഏ': 'േ', 'എ': 'െ' },
   // Before a vowel the stem either inserts "y" or drops its final "i".
-  join: (stem, unit, tail) => tail ? [`${stem}യ${tail}`, stem.slice(0, -1) + tail] : [stem + unit],
+  // Engines also write the two parts simply joined, so that form is accepted too.
+  join: (stem, unit, tail) => tail ? [`${stem}യ${tail}`, stem.slice(0, -1) + tail, stem + unit] : [stem + unit],
 });
+// A final half-u is often written as a full "u": ഒന്ന് or ഒന്നു.
+const fullU = list => list.filter(([word]) => word.endsWith('്')).map(([word, value]) => [`${word.slice(0, -1)}ു`, value]);
 
 export default {
   tag: 'ml-IN',
@@ -22,8 +25,10 @@ export default {
     poonam: ['പൂനത്തിന്', 'പൂനമിന്'],
   },
   lexicon: {
-    numbers: [...units.map((word, value) => [word, value]), ...tens, ...stems, ...fused,
-      ['ഒരു', 1], ['ഒൻപത്', 9], ['പത്തൊൻപത്', 19]],
+    numbers: (list => [...list, ...fullU(list), ['ഒരു', 1]])([
+      ...units.map((word, value) => [word, value]), ...tens, ...stems, ...fused,
+      ['ഒൻപത്', 9], ['ഒന്പത്', 9], ['പത്തൊൻപത്', 19], ['അന്പത്', 50], ['എണ്പത്', 80],
+    ]),
     additiveTens: stems.map(([word]) => word),
     compounds: {
       ...scaled('hundred', { 'ഇരുനൂറ്': 2, 'മുന്നൂറ്': 3, 'നാനൂറ്': 4, 'അഞ്ഞൂറ്': 5, 'അറുനൂറ്': 6, 'എഴുനൂറ്': 7, 'എണ്ണൂറ്': 8, 'തൊള്ളായിരം': 9 }),
@@ -52,7 +57,7 @@ export default {
       count: 'എണ്ണി എണ്ണിയത്',
       difference: 'വ്യത്യാസം',
       note: 'രേഖപ്പെടുത്തൂ രേഖപ്പെടുത്തുക',
-      hundred: 'നൂറ് നൂറ്റി',
+      hundred: 'നൂറ് നൂറ്റി നുറ്',
       thousand: 'ആയിരം ആയിരത്തി',
       lakh: 'ലക്ഷം',
       home: 'വീട്ടിലേക്ക് വീട്',
