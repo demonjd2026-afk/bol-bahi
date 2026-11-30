@@ -45,6 +45,7 @@ let generation = 0;
 let busy = false;
 let demoActive = false;
 let currentStatus = 'off';
+let voiceless = false;
 
 const languageSelect = byId('language');
 languageSelect.replaceChildren(...languageOptions.map(([tag, label]) => {
@@ -71,8 +72,10 @@ const voice = new Voice({
   },
   heard: dispatch,
   partial: text => { heard.textContent = text; },
-  error: (message, fatal) => {
+  error: (message, fatal, silent) => {
     if (fatal) interrupt();
+    // No voice for this language: replies stay on screen and the mic keeps working.
+    if (silent) voiceless = true;
     showNotice(message);
     if (fatal || !voice.supported) byId('demo').open = true;
   },
@@ -84,12 +87,12 @@ function renderStatus() {
     off: demoActive ? ui.demo : ui.micOff,
     starting: ui.starting,
     listening: ui.listening,
-    speaking: ui.speaking,
+    speaking: voiceless ? ` ${ui.silent}` : ui.speaking,
   }[currentStatus];
   mic.setAttribute('aria-pressed', String(voice.enabled));
   mic.setAttribute('aria-label', voice.enabled ? ui.micPause : ui.micStart);
   byId('mic-hint').textContent = voice.enabled
-    ? (currentStatus === 'speaking' ? ui.wait
+    ? (currentStatus === 'speaking' ? (voiceless ? ui.silent : ui.wait)
       : ui.oneAtATime)
     : ui.tapMic;
 }
@@ -233,6 +236,50 @@ function renderLedger() {
   byId('correction-items').replaceChildren(...corrections);
 }
 
+// The entry waiting for a spoken yes: who, how much, and what her balances become.
+function renderProposal() {
+  const box = byId('proposal');
+  const pending = flow.pending;
+  const show = flow.screen === 'meeting' && pending?.member && pending.values &&
+    ['confirm', 'approve', 'sure', 'duplicate'].includes(flow.phase);
+  box.hidden = !show;
+  if (!show) {
+    box.replaceChildren();
+    return;
+  }
+  const { member, values } = pending;
+  const current = balances(flow.data)[member.id];
+  const labels = flow.language.labels;
+  const head = element('div', null, 'proposal-head');
+  head.append(element('strong', flow.name(member)), element('span', ui.pending, 'proposal-tag'));
+  const amounts = element('div', null, 'proposal-amounts');
+  for (const kind of Object.keys(labels)) {
+    if (values[kind] == null) continue;
+    const line = element('div', null, 'proposal-amount');
+    line.append(element('span', labels[kind]), element('b', rupees(values[kind])));
+    amounts.append(line);
+  }
+  const saving = current.saving + (values.saving ?? 0);
+  const loan = Math.max(0, current.loan + (values.loan ?? 0) - (values.repayment ?? 0));
+  const after = element('p', `${ui.after} · ${ui.text['saving-label']} ${rupees(saving)} · ${ui.text['loan-label']} ${rupees(loan)}`, 'proposal-after');
+  box.replaceChildren(head, amounts, after);
+}
+
+function renderChips() {
+  const chips = byId('language-chips');
+  chips.hidden = flow.screen !== 'home';
+  chips.setAttribute('aria-label', ui.languageLabel);
+  chips.replaceChildren(...languageOptions.map(([tag, label]) => {
+    const chip = element('button', label, 'chip');
+    chip.type = 'button';
+    chip.lang = tag.split('-')[0];
+    chip.dataset.language = tag;
+    chip.setAttribute('aria-pressed', String(tag === flow.language.tag));
+    if (getInterface(tag).typingHint) chip.append(element('span', '⌨', 'chip-note'));
+    return chip;
+  }));
+}
+
 function renderGuide() {
   const phase = flow.phase;
   const prompts = [...(ui.examples[phase] ?? [])];
@@ -303,6 +350,8 @@ function render() {
   }
   renderStatus();
   renderGuide();
+  renderProposal();
+  renderChips();
   if (meeting) renderLedger();
   else byId('ledger-rows').replaceChildren();
 }
@@ -316,6 +365,8 @@ mic.addEventListener('click', () => {
     return;
   }
   flow.interrupt();
+  voiceless = false;
+  voice.silentLocale = null;
   render();
   voice.start(flow.prompt);
 });
@@ -370,13 +421,21 @@ function renderLanguage() {
   }
   command.placeholder = ui.inputPlaceholder;
 }
-languageSelect.addEventListener('change', () => {
+function chooseLanguage(tag) {
   interrupt();
-  flow.setLanguage(languageSelect.value);
+  voiceless = false;
+  flow.setLanguage(tag);
   try { localStorage.setItem(localeKey, flow.language.tag); } catch { /* Still apply the choice. */ }
-  showNotice('');
   renderLanguage();
+  // Say up front when a language is expected to work by typing only.
+  showNotice(ui.typingHint);
+  if (ui.typingHint) byId('demo').open = true;
   render();
+}
+languageSelect.addEventListener('change', () => chooseLanguage(languageSelect.value));
+byId('language-chips').addEventListener('click', event => {
+  const chip = event.target.closest('button[data-language]');
+  if (chip && chip.dataset.language !== flow.language.tag) chooseLanguage(chip.dataset.language);
 });
 
 flow.home();
@@ -385,4 +444,5 @@ render();
 if (!storage) showNotice('बही उपलब्ध नहीं है। The saved ledger could not be read. Clear this site’s data to start again.');
 else if (sessionOnly) showNotice('This browser blocks site storage. Entries last until this tab is closed.');
 else if (!window.isSecureContext) showNotice('The microphone needs HTTPS or localhost. Type a demo command to try the full flow here.');
-if (!window.isSecureContext || !voice.supported) byId('demo').open = true;
+else if (ui.typingHint) showNotice(ui.typingHint);
+if (!window.isSecureContext || !voice.supported || ui.typingHint) byId('demo').open = true;

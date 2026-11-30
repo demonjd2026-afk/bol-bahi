@@ -1,4 +1,4 @@
-const timings = { start: 12000, stop: 2000, restart: 160, echo: 500 };
+const timings = { start: 12000, stop: 2000, restart: 160, echo: 500, read: 6000 };
 
 export class Voice {
   constructor({ status, heard, partial, error }, browser = window, delays = timings) {
@@ -110,9 +110,21 @@ export class Voice {
     const matching = voices.filter(voice => voice.lang.toLowerCase().split(/[-_]/)[0] === language);
     const message = this.messages.voiceMissing;
     if (!this.Utterance || !this.synthesis || (voices.length && !matching.length)) {
-      finish(message);
+      // The device cannot speak this language at all. In live mode, say so once and leave
+      // the prompt on screen long enough to read before listening again. A voice that
+      // exists but fails mid-reply still stops the mic further below.
+      if (!this.enabled) {
+        finish(message);
+        return;
+      }
+      if (this.silentLocale !== this.locale) {
+        this.silentLocale = this.locale;
+        this.error(message, false, true);
+      }
+      reply.timer = setTimeout(() => finish(), Math.min(this.delays.read ?? 6000, 1200 + reply.text.length * 45));
       return;
     }
+    this.silentLocale = null;
     const utterance = new this.Utterance(reply.text);
     utterance.lang = this.locale;
     utterance.rate = 0.8;

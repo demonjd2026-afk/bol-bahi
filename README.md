@@ -60,7 +60,7 @@ The microphone needs HTTPS or `localhost`. Speech recognition and spoken replies
 ## Test and evaluate
 
 ```sh
-npm test            # 48 tests: ledger, parser, storage, speech events, server, all seven languages
+npm test            # 50 tests: ledger, parser, storage, speech events, server, all seven languages
 npm run eval:voice  # 58 fixed utterances scored for exact member, amount and next step
 npm run eval:noise  # the same utterances with simulated recognition errors
 npm run build       # writes the static app to dist/

@@ -110,6 +110,10 @@ const hindi = {
   short: "कम",
   extra: "ज़्यादा",
   inputPlaceholder: "Hindi or Roman Hindi",
+  silent: "आवाज़ नहीं है · जवाब स्क्रीन पर पढ़िए",
+  after: "नया हिसाब",
+  languageLabel: "भाषा",
+  typingHint: "",
   voiceMissing: "हिंदी आवाज़ नहीं चली। Enable a Hindi voice or use the typed demo.",
   recognitionMissing: "इस ब्राउज़र में हिंदी पहचान उपलब्ध नहीं है। Try the typed demo.",
 };
@@ -148,6 +152,10 @@ const bengali = {
   short: "কম",
   extra: "বেশি",
   inputPlaceholder: "বাংলায় লিখুন",
+  silent: "কণ্ঠ নেই · উত্তর পর্দায় পড়ুন",
+  after: "নতুন হিসাব",
+  languageLabel: "ভাষা",
+  typingHint: "",
   voiceMissing: "বাংলা কণ্ঠ চালু হয়নি। বাংলা কণ্ঠ যোগ করুন বা ডেমোতে লিখুন।",
   recognitionMissing: "এই ব্রাউজার বাংলায় শুনতে পারছে না। ডেমোতে লিখে দেখুন।",
 };

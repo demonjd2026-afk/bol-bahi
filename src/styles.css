@@ -210,3 +210,38 @@ footer { display: flex; justify-content: space-between; gap: 10px; margin-top: 2
   font-weight: 650;
 }
 .form-language select:focus-visible { outline: 3px solid #8759bc; outline-offset: 3px; }
+
+/* Language chips on Home */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.chip {
+  min-height: 40px;
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--paper);
+  color: #3c2957;
+  font-weight: 650;
+  font-size: .95rem;
+}
+.chip[aria-pressed="true"] { background: var(--purple); border-color: var(--purple); color: #fff; }
+.chip-note { margin-left: 6px; font-size: .8em; opacity: .75; }
+
+/* The entry waiting for a spoken yes */
+.proposal {
+  width: min(100%, 360px);
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #fff8e6;
+  color: #2f2048;
+  text-align: left;
+  box-shadow: 0 0 0 2px #f7d68b;
+}
+.proposal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.proposal-head strong { font-size: 1.25rem; }
+.proposal-tag { padding: 3px 9px; border-radius: 999px; background: #f7d68b; font-size: .75rem; font-weight: 700; }
+.proposal-amounts { margin-top: 8px; }
+.proposal-amount { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.proposal-amount span { font-weight: 600; }
+.proposal-amount b { font-size: 1.5rem; letter-spacing: -.02em; }
+.proposal-after { margin: 8px 0 0; padding-top: 8px; border-top: 1px dashed #d8c48d; font-size: .875rem; color: #5a4b2a; }

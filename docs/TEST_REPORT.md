@@ -4,7 +4,7 @@
 
 | Verification | Result | Evidence |
 | --- | --- | --- |
-| `npm test` | 48 tests passed | Ledger and parsing, storage, simulated browser speech, the static server, and the seven languages. |
+| `npm test` | 50 tests passed | Ledger and parsing, storage, simulated browser speech, the static server, and the seven languages. |
 | Whole meeting per language | Passed for all seven | Each language runs roll call, deposit, readback, repeat challenge, loan approval, reversal, large-amount check, missing amount, shortfall, recount, receipt and private balance, using the phrases shown on screen. |
 | Vocabulary integrity | Passed | No word is both a number and a command, no alias maps to two meanings across languages, and no member name clashes with a command or another member. |
 | Number words | Passed | 72 spoken amounts across the five new languages, including joined forms, native digits and spellings checked against published number tables, plus 12 conflicting inputs that must be refused. |
@@ -14,7 +14,8 @@
 | `npm run build` | Passed | Static files in `dist/`, no dependencies. |
 | `docker compose up` | Passed | Image built from `node:22-alpine`, container reported healthy, main screen and modules served on port 8080. |
 | Built app in headless Chrome, 375 × 812 | Passed for the typed path in all seven languages | Roll call, a confirmed deposit, the ₹50 shortfall and the matched ₹250 recount, with no console errors and no horizontal overflow. Run against `localhost`, the Docker container and a plain HTTP address. |
-| Speech recognizer lifecycle | Simulated only | Fake Web Speech events cover permission denial, missing end event, stale and duplicate finals, playback failure and automatic rearming. |
+| Speech recognizer lifecycle | Simulated only | Fake Web Speech events cover permission denial, missing end event, stale and duplicate finals, playback failure, a language with no installed voice and automatic rearming. |
+| Language buttons and confirmation card | Passed in headless Chrome at 390 px | Checked in Hindi, Tamil and Odia: buttons switch language, the card shows the right member, amounts and new balances, disappears after confirmation, and nothing overflows. |
 | Real speech and speaker playback | Pending | Needs Android Chrome, a real microphone and an installed voice per language. Test several speakers, background noise and speaker echo. Odia is not in Google's published speech-to-text language list, so expect Odia recognition to be unavailable in Chrome. |
 | Native-speaker review of new languages | Pending | Telugu, Tamil, Kannada, Malayalam and Odia text has not been reviewed by native speakers. |
 | Accessibility | Partial | Accessible control names, live state, keyboard targets and focus styles. Screen-reader and low-literacy user tests pending. |

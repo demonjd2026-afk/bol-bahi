@@ -25,7 +25,7 @@ function setup(delays = { start: 100, stop: 100, restart: 0, echo: 0 }) {
     status: value => states.push(value),
     heard: value => heard.push(value),
     partial: () => {},
-    error: (value, fatal) => errors.push([value, fatal]),
+    error: (...details) => errors.push(details),
   }, {
     SpeechRecognition: Recognition,
     SpeechSynthesisUtterance: Utterance,
@@ -132,4 +132,40 @@ test('selected language is used for the spoken greeting and both recognition ses
   assert.deepEqual(heard, ['বৈঠক শুরু']);
   voice.stop();
   liveSession.onend();
+});
+
+test('a language with no installed voice keeps the mic working and warns once', async () => {
+  const { voice, sessions, playbacks, states, errors } = setup({ start: 100, stop: 100, restart: 0, echo: 0, read: 5 });
+  voice.locale = 'te-IN';
+  voice.messages = { voiceMissing: 'no Telugu voice', recognitionMissing: 'no Telugu recognition' };
+  voice.start();
+  sessions[0].onstart();
+  let done = 0;
+  voice.speak('సమావేశం ప్రారంభం', () => { done++; });
+  sessions[0].onend();
+  assert.equal(playbacks.length, 0);
+  assert.equal(states.at(-1), 'speaking');
+  assert.deepEqual(errors, [['no Telugu voice', false, true]]);
+  await wait(20);
+  assert.equal(done, 1);
+  assert.equal(voice.enabled, true);
+  assert.equal(sessions.length, 2);
+  assert.equal(sessions[1].lang, 'te-IN');
+  sessions[1].onstart();
+  voice.speak('రెండవ జవాబు', () => { done++; });
+  sessions[1].onend();
+  await wait(20);
+  assert.equal(done, 2);
+  assert.equal(errors.length, 1);
+  voice.stop();
+});
+
+test('in typed mode a missing voice is reported without delay', () => {
+  const { voice, errors } = setup();
+  voice.locale = 'ta-IN';
+  voice.messages = { voiceMissing: 'no Tamil voice', recognitionMissing: '' };
+  let done = false;
+  voice.speak('வணக்கம்', () => { done = true; });
+  assert.equal(done, true);
+  assert.deepEqual(errors, [['no Tamil voice']]);
 });
