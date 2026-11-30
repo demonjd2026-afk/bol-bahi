@@ -107,4 +107,4 @@ npm run build       # writes the static app to dist/
 
 Records stay in the browser on the device. Use fictional data only. See [known limitations](docs/KNOWN_LIMITATIONS.md).
 
-[Product spec](docs/PRODUCT_SPEC.md) · [Architecture](docs/ARCHITECTURE.md) · [Voice flow](docs/VOICE_FLOW.md) · [Languages](docs/LANGUAGES.md) · [Project status](docs/PROJECT_STATUS.md) · [Competition brief](docs/HACKATHON_SUBMISSION.md)
+[Pitch deck (PDF)](docs/Bol-Bahi-Pitch-Deck.pdf) · [Product spec](docs/PRODUCT_SPEC.md) · [Architecture](docs/ARCHITECTURE.md) · [Voice flow](docs/VOICE_FLOW.md) · [Languages](docs/LANGUAGES.md) · [Project status](docs/PROJECT_STATUS.md) · [Competition brief](docs/HACKATHON_SUBMISSION.md)
