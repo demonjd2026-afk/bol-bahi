@@ -1,20 +1,51 @@
 # Bol Bahi · बोल बही
 
-[![Bol Bahi: the ledger that talks, and waits for her yes](docs/demo-thumbnail.jpg)](https://bol-bahi-kf5q.onrender.com/)
+[![Watch the Bol Bahi demo on YouTube](docs/demo-thumbnail.jpg)](https://youtu.be/qQlklw-Zp_Q)
 
+<p align="center"><b><a href="https://youtu.be/qQlklw-Zp_Q">▶ Watch the demo (2:41)</a> · <a href="https://bol-bahi-kf5q.onrender.com/">Try the live app</a> · <a href="docs/Bol-Bahi-Pitch-Deck.pdf">Read the pitch deck</a></b></p>
+
+[![Demo video](https://img.shields.io/badge/demo-YouTube-ff0000.svg?logo=youtube&logoColor=white)](https://youtu.be/qQlklw-Zp_Q)
+[![Live app](https://img.shields.io/badge/live-bol--bahi--kf5q.onrender.com-c23b5a.svg)](https://bol-bahi-kf5q.onrender.com/)
 ![Tests](https://img.shields.io/badge/tests-58%20passing-1f8a70.svg)
 ![Languages](https://img.shields.io/badge/languages-6%20Indian-7a4bd1.svg)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-2d6fd1.svg)
-![Docker](https://img.shields.io/badge/run-docker%20compose%20up-d1731f.svg)
-[![Live app](https://img.shields.io/badge/live-bol--bahi--kf5q.onrender.com-c23b5a.svg)](https://bol-bahi-kf5q.onrender.com/)
+![Node](https://img.shields.io/badge/node-22%2B-3c873a.svg?logo=nodedotjs&logoColor=white)
+![Docker](https://img.shields.io/badge/run-docker%20compose%20up-d1731f.svg?logo=docker&logoColor=white)
 
 **Apna paisa. Apna hisaab. Apni awaaz.** My money. My account. My voice.
 
 Bol Bahi is a voice-first ledger for women's self-help groups. A member says her name and what she paid. The phone reads the entry and her new balance back to her, and saves it only after she says yes. At the end of the meeting the group counts the cash aloud and the app says whether it matches the book.
 
-It works by voice in six languages: Hindi, Bengali, Telugu, Tamil, Kannada and Malayalam. The demo starts with five fictional members. It needs no API key, no account and no packages. An optional AI assist can be switched on with one key.
+It works by voice in six languages: Hindi, Bengali, Telugu, Tamil, Kannada and Malayalam, with more planned. The demo starts with five fictional members. It needs no API key, no account and no packages. An optional AI assist can be switched on with one key.
 
-**Live app:** https://bol-bahi-kf5q.onrender.com/ (free hosting, so the first load can take up to a minute)
+Built for **Build for Bharat**, the Scaler × Wispr Flow AI voice hackathon. Theme: livelihoods and small business.
+
+## At a glance
+
+| | |
+| --- | --- |
+| **Problem** | About 10 crore women save through self-help groups. Someone else writes each payment in the register, and a member who cannot read it has to take the entry on trust. |
+| **Solution** | One shared phone at the meeting. She speaks her entry, hears it read back with her new balances, and confirms by voice. |
+| **Who it is for** | Group members first; meeting leaders and bookkeepers; state livelihoods missions, federations and NGOs as partners. |
+| **Voice** | Every step of the meeting can be done by speaking. A typed path exists for testing and goes through the same checks. |
+| **Demo video** | https://youtu.be/qQlklw-Zp_Q (2:41). The screen is the live app; the voices are synthesised for the recording. |
+| **Live app** | https://bol-bahi-kf5q.onrender.com/ (free hosting, so the first load can take up to a minute) |
+| **Run it** | `docker compose up`, then open http://localhost:8080/ |
+| **Pitch deck** | [docs/Bol-Bahi-Pitch-Deck.pdf](docs/Bol-Bahi-Pitch-Deck.pdf) |
+
+## Contents
+
+- [Run it with Docker](#run-it-with-docker)
+- [Run it without Docker](#run-it-without-docker)
+- [Try a complete meeting by voice](#try-a-complete-meeting-by-voice)
+- [Architecture](#architecture)
+- [Why it is safe to trust with money](#why-it-is-safe-to-trust-with-money)
+- [Optional AI assist](#optional-ai-assist)
+- [Deploy to Render](#deploy-to-render)
+- [Security](#security)
+- [Test and evaluate](#test-and-evaluate)
+- [What is not done yet](#what-is-not-done-yet)
+- [Team](#team)
 
 ## Run it with Docker
 
@@ -58,6 +89,31 @@ No microphone? Open **Type a demo command** and use the suggested buttons. Typed
 
 The microphone needs HTTPS or `localhost`. Speech recognition and spoken replies come from the browser and the device, so they need a recent Chrome and an installed voice for the chosen language. Chrome may send audio to its online speech service.
 
+## Architecture
+
+![Bol Bahi architecture: listen, read the words, propose and check, save; with the readback loop, the server and the optional AI assist](docs/architecture.png)
+
+| Stage | Files | What it does |
+| --- | --- | --- |
+| Listen and speak | `src/voice.mjs` | Browser speech recognition and spoken replies, with a safe handover so the phone never listens to itself. |
+| Read the words | `src/words.mjs`, `src/languages.mjs`, `src/interface.mjs`, `src/bengali.mjs`, `src/locales/` | Turns speech in any of the six languages into names, amounts and commands. Rules only, no model. |
+| Propose and check | `src/ledger.mjs` | The meeting conversation and every accounting rule: readback, confirmation, loan approval, corrections, cash count. |
+| Save | `src/storage.mjs` | Validated local storage that refuses stale or damaged data. |
+| Screen | `index.html`, `src/styles.css`, `src/app.mjs` | Two screens, Home and Meeting, with the card that shows the entry waiting for her yes. |
+| Server | `server.mjs`, `Dockerfile`, `docker-compose.yml`, `render.yaml` | A small server with no packages on port 8080. |
+| Optional AI assist | `assist.mjs`, `src/assist.mjs` | Server side and browser side of the assist, each checking the model's reply against what was said. |
+
+More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/VOICE_FLOW.md](docs/VOICE_FLOW.md).
+
+## Why it is safe to trust with money
+
+- Speech only proposes an entry. A rule-based parser reads the name, the amount and the type. No AI model calculates or writes a balance.
+- Nothing is saved until the member hears the readback and confirms. A loan needs the leader's approval word.
+- An unclear name or amount leads to a question, never a guess. Two amounts, an unknown number word or low recognition confidence are refused.
+- Large savings, repayments above the loan and exact repeats need an extra spoken confirmation.
+- Corrections keep the original entry and add a linked reversal.
+- Balances stay off the shared screen on Home and are spoken only after a privacy prompt.
+
 ## Optional AI assist
 
 The built-in rules read most entries on their own. For a sentence they cannot read, such as `Sunita ne aaj pachaas diye bachat mein`, the app can ask a language model for help when a key is configured.
@@ -84,15 +140,6 @@ The free plan sleeps when idle, so the first visit after a pause can take a whil
 - The assist endpoint accepts only small JSON posts from the app's own pages, limits each caller to 12 requests a minute and all callers to 600 a day, and gives up on the provider after 8 seconds.
 - Strict content security policy, no inline scripts, no cookies, no user accounts. Files outside the app folder and dotfiles are never served.
 
-## Why it is safe to trust with money
-
-- Speech only proposes an entry. A rule-based parser reads the name, the amount and the type. No AI model calculates or writes a balance.
-- Nothing is saved until the member hears the readback and confirms. A loan needs the leader's approval word.
-- An unclear name or amount leads to a question, never a guess. Two amounts, an unknown number word or low recognition confidence are refused.
-- Large savings, repayments above the loan and exact repeats need an extra spoken confirmation.
-- Corrections keep the original entry and add a linked reversal.
-- Balances stay off the shared screen on Home and are spoken only after a privacy prompt.
-
 ## Test and evaluate
 
 ```sh
@@ -103,22 +150,6 @@ npm run build       # writes the static app to dist/
 ```
 
 `npm run eval:voice` and `npm run eval:noise` score text. They do not test audio or a speech provider. It can also score transcripts from any speech engine against the same cases. See the [voice evaluation guide](docs/VOICE_EVALUATION.md) and the [test report](docs/TEST_REPORT.md).
-
-## Architecture
-
-![Bol Bahi architecture: listen, read the words, propose and check, save; with the readback loop, the server and the optional AI assist](docs/architecture.png)
-
-| Stage | Files | What it does |
-| --- | --- | --- |
-| Listen and speak | `src/voice.mjs` | Browser speech recognition and spoken replies, with a safe handover so the phone never listens to itself. |
-| Read the words | `src/words.mjs`, `src/languages.mjs`, `src/interface.mjs`, `src/bengali.mjs`, `src/locales/` | Turns speech in any of the six languages into names, amounts and commands. Rules only, no model. |
-| Propose and check | `src/ledger.mjs` | The meeting conversation and every accounting rule: readback, confirmation, loan approval, corrections, cash count. |
-| Save | `src/storage.mjs` | Validated local storage that refuses stale or damaged data. |
-| Screen | `index.html`, `src/styles.css`, `src/app.mjs` | Two screens, Home and Meeting, with the card that shows the entry waiting for her yes. |
-| Server | `server.mjs`, `Dockerfile`, `docker-compose.yml`, `render.yaml` | A small server with no packages on port 8080. |
-| Optional AI assist | `assist.mjs`, `src/assist.mjs` | Server side and browser side of the assist, each checking the model's reply against what was said. |
-
-More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/VOICE_FLOW.md](docs/VOICE_FLOW.md).
 
 ## What is not done yet
 
