@@ -161,7 +161,6 @@ export default {
     silent: "స్వరం లేదు · జవాబు తెరపై చదవండి",
     after: "కొత్త లెక్క",
     languageLabel: "భాష",
-    typingHint: "",
     voiceMissing: 'తెలుగు స్వరం పనిచేయలేదు. Add a Telugu voice or use the typed demo.',
     recognitionMissing: 'ఈ బ్రౌజర్ తెలుగు వినలేకపోతోంది. Try the typed demo.',
   },

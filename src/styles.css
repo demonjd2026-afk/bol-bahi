@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  font-family: "Avenir Next", "Segoe UI", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Oriya", system-ui, sans-serif;
+  font-family: "Avenir Next", "Segoe UI", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Malayalam", system-ui, sans-serif;
   color: #26243a;
   background: #f7f5f0;
   font-synthesis: none;
@@ -31,6 +31,8 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
 .topbar { border-bottom: 1px solid #e7e1e5; background: #fcfaf5; }
 .top-inner, main, footer { width: min(100% - 72px, 1080px); margin-inline: auto; }
 .top-inner { height: 73px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.top-note { margin-left: auto; color: #686078; font-size: .875rem; font-weight: 600; }
+.top-note + .form-language:not([hidden]) { margin-left: 4px; }
 .brand {
   display: flex;
   align-items: center;
@@ -67,7 +69,7 @@ main { padding-block: 41px 32px; }
 .group-icon i::before { position: absolute; content: ""; width: 5px; height: 5px; top: -6px; left: 1px; border-radius: 50%; background: inherit; }
 .group-icon i:nth-child(2) { margin-bottom: 2px; background: #644581; }
 h1, h2, p { margin: 0; }
-h1 { margin: 8px 0 4px; font-size: clamp(2.25rem, 5.7vw, 4.2rem); line-height: 1.18; color: #2c1e46; font-weight: 780; }
+h1 { margin: 8px 0 4px; font-size: clamp(2rem, 4.4vw, 3rem); line-height: 1.18; color: #2c1e46; font-weight: 780; }
 .page-heading p { color: #655771; font-size: 1.1rem; margin-top: 10px; }
 .workspace { display: grid; grid-template-columns: 1.68fr 1fr; gap: 20px; align-items: stretch; }
 .voice-card {
@@ -184,6 +186,7 @@ footer { display: flex; justify-content: space-between; gap: 10px; margin-top: 2
 @media (max-width: 720px) {
   .top-inner, main, footer { width: calc(100% - 32px); }
   .top-inner { height: 63px; }
+  .top-note { display: none; }
   main { padding-top: 27px; }
   .page-heading { margin-bottom: 19px; }
   .workspace { grid-template-columns: 1fr; gap: 13px; }
@@ -224,7 +227,6 @@ footer { display: flex; justify-content: space-between; gap: 10px; margin-top: 2
   font-size: .95rem;
 }
 .chip[aria-pressed="true"] { background: var(--purple); border-color: var(--purple); color: #fff; }
-.chip-note { margin-left: 6px; font-size: .8em; opacity: .75; }
 
 /* The entry waiting for a spoken yes */
 .proposal {

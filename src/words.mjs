@@ -82,8 +82,8 @@ export const lexicon = { numbers, canonical, compounds, additiveTens };
 
 export function tokens(text) {
   const normalized = plain(text)
-    // Devanagari, Bengali, Odia, Tamil, Telugu, Kannada and Malayalam digits share one block layout.
-    .replace(/[०-९০-৯୦-୯௦-௯౦-౯೦-೯൦-൯]/g, digit => String((digit.codePointAt(0) - 0x966) % 0x80))
+    // Devanagari, Bengali, Tamil, Telugu, Kannada and Malayalam digits share one block layout.
+    .replace(/[०-९০-৯௦-௯౦-౯೦-೯൦-൯]/g, digit => String((digit.codePointAt(0) - 0x966) % 0x80))
     .replace(/[−–]/g, '-')
     .replace(/([+-])\s+(?=\d)/g, '$1')
     .replace(/\d+(?:,\d+)+/g, group =>

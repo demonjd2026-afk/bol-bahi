@@ -4,6 +4,5 @@ import te from './te.mjs';
 import ta from './ta.mjs';
 import kn from './kn.mjs';
 import ml from './ml.mjs';
-import or from './or.mjs';
 
-export const packs = [te, ta, kn, ml, or];
+export const packs = [te, ta, kn, ml];

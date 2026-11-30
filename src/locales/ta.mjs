@@ -179,7 +179,6 @@ export default {
     silent: "குரல் இல்லை · பதிலைத் திரையில் படியுங்கள்",
     after: "புதிய கணக்கு",
     languageLabel: "மொழி",
-    typingHint: "",
     voiceMissing: 'தமிழ் குரல் இயங்கவில்லை. Add a Tamil voice or use the typed demo.',
     recognitionMissing: 'இந்த உலாவியால் தமிழைக் கேட்க முடியவில்லை. Try the typed demo.',
   },

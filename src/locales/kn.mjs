@@ -176,7 +176,6 @@ export default {
     silent: "ಧ್ವನಿ ಇಲ್ಲ · ಉತ್ತರವನ್ನು ಪರದೆಯಲ್ಲಿ ಓದಿ",
     after: "ಹೊಸ ಲೆಕ್ಕ",
     languageLabel: "ಭಾಷೆ",
-    typingHint: "",
     voiceMissing: 'ಕನ್ನಡ ಧ್ವನಿ ಕೆಲಸ ಮಾಡಲಿಲ್ಲ. Add a Kannada voice or use the typed demo.',
     recognitionMissing: 'ಈ ಬ್ರೌಸರ್ ಕನ್ನಡ ಕೇಳಲು ಆಗುತ್ತಿಲ್ಲ. Try the typed demo.',
   },

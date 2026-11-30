@@ -179,7 +179,6 @@ export default {
     silent: "ശബ്ദം ഇല്ല · മറുപടി സ്ക്രീനിൽ വായിക്കൂ",
     after: "പുതിയ കണക്ക്",
     languageLabel: "ഭാഷ",
-    typingHint: "",
     voiceMissing: 'മലയാളം ശബ്ദം പ്രവർത്തിച്ചില്ല. Add a Malayalam voice or use the typed demo.',
     recognitionMissing: 'ഈ ബ്രൗസറിന് മലയാളം കേൾക്കാൻ കഴിയുന്നില്ല. Try the typed demo.',
   },

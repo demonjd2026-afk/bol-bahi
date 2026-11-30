@@ -25,7 +25,7 @@ The repository must stay public until Round 2 results, and until Round 3 ends if
 ## Deck inputs that are true of this build
 
 - **Dependencies.** The browser's Web Speech API for listening and speaking, which on Chrome may use Google's online speech service. No paid API, model or key. Risks: recognition needs a connection on most devices, language and voice coverage varies by device, and the provider can change behavior without notice. Mitigation: the parser and ledger are independent of the speech source, the typed path uses the same rules, and the [voice evaluation](VOICE_EVALUATION.md) can score any replacement engine on the same cases.
-- **Evidence.** 50 automated tests and 58 evaluation utterances across seven languages, plus a simulated recognition-error run. No audio accuracy, pilot or adoption results exist yet, so claim none.
+- **Evidence.** 48 automated tests and 49 evaluation utterances across six languages, plus a simulated recognition-error run. No audio accuracy, pilot or adoption results exist yet, so claim none.
 
 ## Positioning
 

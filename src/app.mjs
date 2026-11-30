@@ -275,7 +275,6 @@ function renderChips() {
     chip.lang = tag.split('-')[0];
     chip.dataset.language = tag;
     chip.setAttribute('aria-pressed', String(tag === flow.language.tag));
-    if (getInterface(tag).typingHint) chip.append(element('span', '⌨', 'chip-note'));
     return chip;
   }));
 }
@@ -332,6 +331,8 @@ function render() {
     : ui.tagline;
   byId('prompt').textContent = flow.prompt;
   byId('ledger').hidden = !meeting;
+  // Home offers the language buttons, so the compact picker is only needed during a meeting.
+  byId('language-field').hidden = !meeting;
   byId('total-amount').textContent = rupees(meetingTotal(flow.data));
   const issued = meetingLoans(flow.data);
   byId('loan-total').textContent = issued ? `${ui.issued} · ${rupees(issued)}` : '';
@@ -420,6 +421,8 @@ function renderLanguage() {
     byId(id).textContent = text;
   }
   command.placeholder = ui.inputPlaceholder;
+  byId('brand-sub').textContent = ui.home;
+  byId('top-note').textContent = `Voice-first ledger for self-help groups · ${languageOptions.length} languages`;
 }
 function chooseLanguage(tag) {
   interrupt();
@@ -427,9 +430,7 @@ function chooseLanguage(tag) {
   flow.setLanguage(tag);
   try { localStorage.setItem(localeKey, flow.language.tag); } catch { /* Still apply the choice. */ }
   renderLanguage();
-  // Say up front when a language is expected to work by typing only.
-  showNotice(ui.typingHint);
-  if (ui.typingHint) byId('demo').open = true;
+  showNotice('');
   render();
 }
 languageSelect.addEventListener('change', () => chooseLanguage(languageSelect.value));
@@ -444,5 +445,4 @@ render();
 if (!storage) showNotice('बही उपलब्ध नहीं है। The saved ledger could not be read. Clear this site’s data to start again.');
 else if (sessionOnly) showNotice('This browser blocks site storage. Entries last until this tab is closed.');
 else if (!window.isSecureContext) showNotice('The microphone needs HTTPS or localhost. Type a demo command to try the full flow here.');
-else if (ui.typingHint) showNotice(ui.typingHint);
-if (!window.isSecureContext || !voice.supported || ui.typingHint) byId('demo').open = true;
+if (!window.isSecureContext || !voice.supported) byId('demo').open = true;

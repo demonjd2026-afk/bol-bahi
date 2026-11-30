@@ -1,6 +1,6 @@
 # Bol Bahi engineering guide
 
-Bol Bahi is a voice ledger for rural women's self-help groups in seven Indian languages, Hindi first. The member must be able to hear, check and correct her own record. Keep Home and Meeting as the two screens. Preserve the dependency-free static app unless a tested product need justifies a change.
+Bol Bahi is a voice ledger for rural women's self-help groups in six Indian languages, Hindi first. The member must be able to hear, check and correct her own record. Keep Home and Meeting as the two screens. Preserve the dependency-free static app unless a tested product need justifies a change.
 
 - Keep browser speech I/O separate from the deterministic conversation and ledger. Route typed demo commands through the same conversation. Never treat speech recognition as identification, consent verification or an accounting engine.
 - Persist only confirmed financial operations. Use integer rupees, preserve correction history, guard against duplicate commits and keep newer data safe during reloads and concurrent use. Never resume a stale confirmation after interruption.

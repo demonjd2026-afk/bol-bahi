@@ -4,7 +4,7 @@
 
 Bol Bahi is a voice-first ledger for women's self-help groups. A member says her name and what she paid. The phone reads the entry and her new balance back to her, and saves it only after she says yes. At the end of the meeting the group counts the cash aloud and the app says whether it matches the book.
 
-It works by voice in seven languages: Hindi, Bengali, Telugu, Tamil, Kannada, Malayalam and Odia. The demo starts with five fictional members. There are no API keys, no accounts and no packages to install.
+It works by voice in six languages: Hindi, Bengali, Telugu, Tamil, Kannada and Malayalam. The demo starts with five fictional members. There are no API keys, no accounts and no packages to install.
 
 ## Run it with Docker
 
@@ -28,7 +28,7 @@ Then open **http://localhost:8080/**. To use another port, run `PORT=3000 npm st
 
 ## Try a complete meeting by voice
 
-1. Pick a language at the top right. The app starts in your phone's language when it is one of the seven.
+1. Pick a language at the top right. The app starts in your phone's language when it is one of the six.
 2. Tap the microphone once and allow access. Wait for the greeting, then speak one command at a time.
 3. Follow the **What to say** card. It always shows the phrases for the current step in the chosen language.
 
@@ -60,8 +60,8 @@ The microphone needs HTTPS or `localhost`. Speech recognition and spoken replies
 ## Test and evaluate
 
 ```sh
-npm test            # 50 tests: ledger, parser, storage, speech events, server, all seven languages
-npm run eval:voice  # 58 fixed utterances scored for exact member, amount and next step
+npm test            # 48 tests: ledger, parser, storage, speech events, server, all six languages
+npm run eval:voice  # 49 fixed utterances scored for exact member, amount and next step
 npm run eval:noise  # the same utterances with simulated recognition errors
 npm run build       # writes the static app to dist/
 ```
@@ -72,7 +72,7 @@ npm run build       # writes the static app to dist/
 
 - `index.html`, `src/styles.css`, `src/app.mjs`: the two screens, Home and Meeting.
 - `src/voice.mjs`: browser speech recognition and spoken replies, with safe handover between the two.
-- `src/words.mjs`: turns speech in any of the seven languages into names, amounts and commands.
+- `src/words.mjs`: turns speech in any of the six languages into names, amounts and commands.
 - `src/ledger.mjs`: the conversation and every accounting rule.
 - `src/languages.mjs`, `src/interface.mjs`, `src/bengali.mjs`, `src/locales/`: prompts, screen text and vocabulary for each language.
 - `src/storage.mjs`: validated local storage that refuses stale or damaged data.

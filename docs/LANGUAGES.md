@@ -1,6 +1,6 @@
 # Language guide
 
-Bol Bahi speaks and listens in seven languages. Choose one in the header. These are the same phrases the **What to say** card shows at each step. Every phrase below is exercised by `npm test`, which runs a whole meeting in each language.
+Bol Bahi speaks and listens in six languages. Choose one in the header. These are the same phrases the **What to say** card shows at each step. Every phrase below is exercised by `npm test`, which runs a whole meeting in each language.
 
 Amounts can be spoken as words or digits. Names, amounts and money words from different languages can be mixed in one sentence, for example `సునీత 50 saving`.
 
@@ -130,32 +130,11 @@ Amounts can be spoken as words or digits. Names, amounts and money words from di
 | Ask for my balance | എന്റെ കണക്ക് പറയൂ, സുനിത |
 | I am in private | സ്വകാര്യം |
 
-## Odia · ଓଡ଼ିଆ (`or-IN`)
-
-| To do this | Say |
-| --- | --- |
-| Start the meeting | ବୈଠକ ଆରମ୍ଭ |
-| Answer roll call | ହାଜର |
-| Savings and repayment | ସୁନୀତା, ପଚାଶ ଟଙ୍କା ସଞ୍ଚୟ, ଦୁଇ ଶହ ଟଙ୍କା କିସ୍ତି |
-| Confirm / reject | ହଁ / ନା |
-| Propose a loan | ଗୀତାକୁ ପାଞ୍ଚ ହଜାର ଟଙ୍କା ଋଣ |
-| Leader approves the loan | ମଞ୍ଜୁର |
-| Unusual amount is right | ନିଶ୍ଚିତ |
-| Same amount again on purpose | ଆଉଥରେ |
-| Last entry is wrong | ଆଗର ଭୁଲ |
-| End the meeting | ବୈଠକ ଶେଷ |
-| Close without counting | ନଗଣି |
-| Record the difference | ତଫାତ ଲେଖନ୍ତୁ |
-| Go home | ଘରକୁ ଚାଲ |
-| Hear the last meeting | ଆଗର ବୈଠକ |
-| Ask for my balance | ମୋ ହିସାବ କହନ୍ତୁ, ସୁନୀତା |
-| I am in private | ବ୍ୟକ୍ତିଗତ |
-
 ## What is covered and what is not
 
-- **Number words.** Hindi and Bengali cover 0 to 99 with hundreds, thousands and lakhs. Telugu, Tamil, Kannada and Malayalam cover 0 to 99, including two-word Telugu forms such as `ఇరవై ఐదు` and joined forms such as Tamil `இருபத்தைந்து` (both 25). Tamil, Kannada and Malayalam also cover joined hundreds, and Tamil and Malayalam joined thousands such as `ஐயாயிரம்` (5,000). Odia covers 0 to 99 with hundreds, thousands and lakhs. Digits work in every language and script.
+- **Number words.** Hindi and Bengali cover 0 to 99 with hundreds, thousands and lakhs. Telugu, Tamil, Kannada and Malayalam cover 0 to 99, including two-word Telugu forms such as `ఇరవై ఐదు` and joined forms such as Tamil `இருபத்தைந்து` (both 25). Tamil, Kannada and Malayalam also cover joined hundreds, and Tamil and Malayalam joined thousands such as `ஐயாயிரம்` (5,000). Digits work in every language and script.
 - **Unknown words.** A number word outside the vocabulary leads to the question "how much?". It is never guessed.
 - **Names.** Each language has its own spelling of the five sample names, including forms with a case ending such as Telugu `గీతకు` and Tamil `கீதாவுக்கு`.
-- **Review status.** The Telugu, Tamil, Kannada, Malayalam and Odia prompts and vocabulary were written for this prototype and checked by automated tests. They have not yet been reviewed by native speakers or tested with recorded speech. Regional and dialect words will need to be added from field recordings.
-- **Device support.** Listening and spoken replies depend on the browser and the voices installed on the device. Google's published speech-to-text language list includes Hindi, Bengali, Telugu, Tamil, Kannada and Malayalam for India and has no Odia entry, so expect Odia to work by typing only in Chrome. If the device has no recognizer or voice for a language, the app says so and the typed path still works.
+- **Review status.** The Telugu, Tamil, Kannada and Malayalam prompts and vocabulary were written for this prototype and checked by automated tests. They have not yet been reviewed by native speakers or tested with recorded speech. Regional and dialect words will need to be added from field recordings.
+- **Device support.** Listening and spoken replies depend on the browser and the voices installed on the device. Google's published speech-to-text language list, which Chrome's recognizer follows, includes all six for India. Odia was built and then left out because it is not on that list.
 - **Adding a language.** Add one file in `src/locales/` with prompts, screen text and vocabulary, and list it in `src/locales/index.mjs`. The tests then check it for completeness, word clashes and a full meeting.

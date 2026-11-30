@@ -4,7 +4,7 @@ Bol Bahi’s differentiator is that members can hear and dispute their own entri
 
 ## Compare transcripts with the existing ledger
 
-1. Open [the fictional cases in seven languages](../eval/voice-cases.json). Record the reference utterances on a phone at meeting distance. Capture separate sets for quiet and background chatter. Leave the silence case as a short clip with no command.
+1. Open [the fictional cases in six languages](../eval/voice-cases.json). Record the reference utterances on a phone at meeting distance. Capture separate sets for quiet and background chatter. Leave the silence case as a short clip with no command.
 2. Run the same clips through each candidate where possible. Save final transcript strings as a JSON object keyed by case ID. Use a separate file per provider and take. Store scratch clips and transcripts outside the repository. An empty string means the provider returned no speech. Omit a case entirely when it has not been run.
 
    ```json
@@ -34,11 +34,11 @@ Bol Bahi’s differentiator is that members can hear and dispute their own entri
 npm run eval:noise
 ```
 
-This injects one error into each reference utterance (a dropped, repeated, swapped or joined word, or a dropped or swapped character) with a fixed seed, and reports how often the result is unchanged, becomes a question or retry, or becomes a wrong proposal. On 30 November 2026 it ran 6,379 utterances: 31.9% unchanged, 65.7% asked again, 2.4% wrong proposal. Dropping a word, usually a number word such as "two" in "two hundred", caused most wrong proposals. The readback and spoken confirmation exist to catch exactly these. This run is text only. It is not a measure of real recognition accuracy.
+This injects one error into each reference utterance (a dropped, repeated, swapped or joined word, or a dropped or swapped character) with a fixed seed, and reports how often the result is unchanged, becomes a question or retry, or becomes a wrong proposal. On 30 November 2026 it ran 5,355 utterances: 32.2% unchanged, 65.6% asked again, 2.2% wrong proposal. Dropping a word, usually a number word such as "two" in "two hundred", caused most wrong proposals. The readback and spoken confirmation exist to catch exactly these. This run is text only. It is not a measure of real recognition accuracy.
 
 ## Sources checked for the vocabulary
 
-Number words were compared with published tables: [Odia numerals](https://en.wikipedia.org/wiki/Odia_numerals) on Wikipedia for 0 to 99, and Omniglot's number pages for [Tamil](https://www.omniglot.com/language/numbers/tamil.htm), [Kannada](https://www.omniglot.com/language/numbers/kannada.htm) and [Malayalam](https://omniglot.com/language/numbers/malayalam.htm). Telugu forms were compared with [Preply's Telugu number guide](https://preply.com/en/blog/numbers-in-telugu). Spelling variants those pages list were added. Chrome's recognizer follows [Google's speech-to-text language list](https://docs.cloud.google.com/speech-to-text/docs/v1/speech-to-text-supported-languages), which has no Odia entry.
+Number words were compared with published tables: Omniglot's number pages for [Tamil](https://www.omniglot.com/language/numbers/tamil.htm), [Kannada](https://www.omniglot.com/language/numbers/kannada.htm) and [Malayalam](https://omniglot.com/language/numbers/malayalam.htm). Telugu forms were compared with [Preply's Telugu number guide](https://preply.com/en/blog/numbers-in-telugu). Spelling variants those pages list were added. Chrome's recognizer follows [Google's speech-to-text language list](https://docs.cloud.google.com/speech-to-text/docs/v1/speech-to-text-supported-languages), which includes all six languages for India. It has no Odia entry, which is why Odia is not offered.
 
 The built-in run uses reference text. The evaluator checks the proposed member, payment type, integer rupees and the required approval or clarification step. It flags wrong proposals or unexpected state changes separately. It works in memory and never sends audio or changes browser records. Record latency, network conditions and actual microphone behavior separately. For browsers or dictation apps that only accept live speech, record those results as separate live-rehearsal evidence.
 

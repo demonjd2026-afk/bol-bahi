@@ -2,7 +2,7 @@
 
 **Apna paisa. Apna hisaab. Apni awaaz.**
 
-Bol Bahi serves women's rural self-help groups that already run their meetings aloud, including members who cannot independently read the register. Target accents include Bhojpuri, Maithili and Bundeli in Hindi speech. The prototype uses five fictional names and browser speech recognition in Hindi, Bengali, Telugu, Tamil, Kannada, Malayalam and Odia, with no claim of dialect accuracy. Keep the two screens and one shared phone.
+Bol Bahi serves women's rural self-help groups that already run their meetings aloud, including members who cannot independently read the register. Target accents include Bhojpuri, Maithili and Bundeli in Hindi speech. The prototype uses five fictional names and browser speech recognition in Hindi, Bengali, Telugu, Tamil, Kannada and Malayalam, with no claim of dialect accuracy. Keep the two screens and one shared phone.
 
 | Moment | Required experience |
 | --- | --- |
