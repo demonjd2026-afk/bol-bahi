@@ -2,81 +2,81 @@
 
 **Apna paisa. Apna hisaab. Apni awaaz.**
 
-Bol Bahi is a voice-first ledger in Hindi and Bengali for self-help groups. A member can hear a proposed entry and her new balance before confirming. The group can correct entries and check whether the deposits on record match the cash it counted. The demo starts with five fictional members.
+Bol Bahi is a voice-first ledger for women's self-help groups. A member says her name and what she paid. The phone reads the entry and her new balance back to her, and saves it only after she says yes. At the end of the meeting the group counts the cash aloud and the app says whether it matches the book.
 
-## Run from a fresh checkout
+It works by voice in seven languages: Hindi, Bengali, Telugu, Tamil, Kannada, Malayalam and Odia. The demo starts with five fictional members. There are no API keys, no accounts and no packages to install.
 
-1. Install [Node.js 22 or later](https://nodejs.org/en/download) and [Python 3](https://www.python.org/downloads/). Install Git if you plan to clone the repo. Use a recent Chrome browser for the live microphone.
-2. Clone the repository if you have access. If you already downloaded or extracted the project, open a terminal in the folder that contains `package.json` and skip the clone step.
-
-   ```sh
-   git clone https://github.com/demonjd2026-afk/bol-bahi.git
-   cd bol-bahi
-   ```
-
-3. Start the local server. Leave this terminal running while you use the app. There are no packages to install or API keys to configure.
-
-   **macOS or Linux**
-
-   ```sh
-   npm start
-   ```
-
-   **Windows**
-
-   ```powershell
-   py -3 -m http.server 8000 --bind 127.0.0.1
-   ```
-
-   If `py` is unavailable on Windows, use `python` in its place and omit `-3`. If `npm start` cannot find Python on macOS or Linux, check that `python3 --version` works in the same terminal.
-
-4. Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) in your browser. To stop the server, press **Ctrl+C** in the terminal.
-
-If port 8000 is in use, run `python3 -m http.server 8001 --bind 127.0.0.1` or the Windows equivalent and open [port 8001](http://127.0.0.1:8001/).
-
-## Try a complete meeting
-
-In a fresh browser profile, open **Type a demo command** for the quickest run. Use the suggested buttons or type the commands below. For live voice, choose **हिन्दी** or **বাংলা**, tap the mic once, allow microphone access, and wait for the greeting. Speak one command at a time. Enable a system voice for the selected language. The walkthrough below uses Hindi or Roman Hindi. Browser speech recognition may use the browser provider’s online service.
-
-| Say or type | What to expect |
-| --- | --- |
-| `Meeting shuru` | Start roll call. Reply `Haazir` as each name is called, or wait five seconds to let the app mark the member absent. |
-| `Sunita, pachaas rupaye bachat, do sau kist` | Read back ₹50 in savings and a ₹200 repayment. |
-| `Haan` | Save the entry. Sunita’s savings become ₹9,400 and her loan balance becomes ₹1,800. |
-| `Meeting khatam` | Hear expected deposits of ₹250 and start the cash count. |
-| `200`, then `Haan` | Confirm the counted amount and surface a ₹50 shortfall. |
-| `250`, then `Haan` | Confirm the recount and close with a matched receipt. |
-
-On Home, ask `Mera hisaab batao, Sunita`. Move somewhere private or connect earphones and say `Niji` to hear the balance. The [full demo script](docs/DEMO_SCRIPT.md) also covers group loan approval and corrections.
-
-For Bengali, start with **বৈঠক শুরু**, answer **হাজির**, then say **সুনীতা, পঞ্চাশ টাকা সঞ্চয়, দুশো টাকা কিস্তি** and **হ্যাঁ**. Say **বৈঠক শেষ** to count the cash. Say **मदद** or **সাহায্য** to hear the current instruction, **घर चलो** or **বাড়ি চলো** to return home, and **माइक बंद** or **মাইক বন্ধ** to stop listening. Changing the language clears any unconfirmed proposal and keeps saved entries.
-
-Saved data stays in the current browser profile and origin, including the port. Use a fresh profile for the original fictional figures. See [known limitations](docs/KNOWN_LIMITATIONS.md) for device and privacy constraints.
-
-## Test and build
-
-From the project folder, use a second terminal for these commands if the dev server is still running.
+## Run it with Docker
 
 ```sh
-npm test
-npm run eval:voice
-npm run build
+git clone https://github.com/demonjd2026-afk/bol-bahi.git
+cd bol-bahi
+docker compose up
 ```
 
-The voice evaluation scores synthetic reference text by default. It can also compare transcripts from speech providers against the same cases. See the [voice evaluation guide](docs/VOICE_EVALUATION.md).
+Open **http://localhost:8080/** in Chrome. That is the whole setup. No `.env` file is needed. Stop it with **Ctrl+C**.
 
-The build writes deployable static files to `dist/`. With the dev server stopped, preview the build with:
+## Run it without Docker
+
+You need [Node.js 22 or later](https://nodejs.org/en/download). Nothing else.
 
 ```sh
-python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+npm start
 ```
 
-On Windows, replace `python3` with `py -3`. To demo on a phone, serve `dist/` from an approved HTTPS host and open that URL on the phone. The loopback address points to the device running the browser. Serve `.mjs` files with a JavaScript MIME type.
+Then open **http://localhost:8080/**. To use another port, run `PORT=3000 npm start`.
 
-## Voice and AI options
+## Try a complete meeting by voice
 
-- **Available today:** Built-in browser speech and typed demo input. If you have Wispr Flow installed, you can dictate into the demo command field and press **Send**. Flow can also be used to dictate a development prompt or demo notes. [Wispr Flow setup](https://docs.wisprflow.ai/articles/3152211871-setup-guide)
-- **Candidate speech upgrades:** Benchmark local Whisper through `whisper.cpp` and managed OpenAI transcription on the same fictional clips. OpenAI recommends `gpt-transcribe` for completed recordings and `gpt-live-transcribe` for live microphone audio. [Local Whisper](https://github.com/ggml-org/whisper.cpp) · [OpenAI transcription guide](https://developers.openai.com/api/docs/guides/transcription)
-- **Candidate language upgrade:** Try an OpenAI model with Structured Outputs for phrasing the current parser cannot resolve. Let it suggest fields or a clarification, with the existing ledger checking every name, amount and confirmation. See the [evaluation and integration plan](docs/VOICE_EVALUATION.md).
+1. Pick a language at the top right. The app starts in your phone's language when it is one of the seven.
+2. Tap the microphone once and allow access. Wait for the greeting, then speak one command at a time.
+3. Follow the **What to say** card. It always shows the phrases for the current step in the chosen language.
 
-[Product spec](docs/PRODUCT_SPEC.md) · [Project status](docs/PROJECT_STATUS.md) · [Competition brief](docs/HACKATHON_SUBMISSION.md)
+| Step | Hindi | What happens |
+| --- | --- | --- |
+| Start | `मीटिंग शुरू` | Roll call begins. Answer `हाज़िर` for each name, or wait five seconds to mark her absent. |
+| Deposit | `सुनीता, पचास रुपये बचत, दो सौ किस्त` | The app reads back ₹50 savings and a ₹200 repayment with the new balances. |
+| Confirm | `हाँ` | The entry is saved. Savings become ₹9,400 and the loan ₹1,800. |
+| Loan | `गीता को पाँच हज़ार कर्ज़`, then `मंज़ूर` | The group agrees, the leader approves, and the loan is recorded. |
+| Correct | `पिछला गलत है` | The last entry is reversed and kept in the history. |
+| Close | `मीटिंग ख़त्म`, then `200`, then `हाँ` | The app reports a ₹50 shortfall. Say `250` and `हाँ` to close with a matched count. |
+| Balance | `मेरा हिसाब बताओ, सुनीता`, then `निजी` | On Home, a member hears her own balance after a privacy prompt. |
+
+The same meeting in the other six languages is in the [language guide](docs/LANGUAGES.md).
+
+No microphone? Open **Type a demo command** and use the suggested buttons. Typed commands go through exactly the same checks as speech. If you use Wispr Flow, dictate into that field and press **Send**.
+
+The microphone needs HTTPS or `localhost`. Speech recognition and spoken replies come from the browser and the device, so they need a recent Chrome and an installed voice for the chosen language. Chrome may send audio to its online speech service.
+
+## Why it is safe to trust with money
+
+- Speech only proposes an entry. A rule-based parser reads the name, the amount and the type. No AI model calculates or writes a balance.
+- Nothing is saved until the member hears the readback and confirms. A loan needs the leader's approval word.
+- An unclear name or amount leads to a question, never a guess. Two amounts, an unknown number word or low recognition confidence are refused.
+- Large savings, repayments above the loan and exact repeats need an extra spoken confirmation.
+- Corrections keep the original entry and add a linked reversal.
+- Balances stay off the shared screen on Home and are spoken only after a privacy prompt.
+
+## Test and evaluate
+
+```sh
+npm test            # 48 tests: ledger, parser, storage, speech events, server, all seven languages
+npm run eval:voice  # 52 fixed utterances scored for exact member, amount and next step
+npm run build       # writes the static app to dist/
+```
+
+`npm run eval:voice` scores reference text. It does not test audio or a speech provider. It can also score transcripts from any speech engine against the same cases. See the [voice evaluation guide](docs/VOICE_EVALUATION.md) and the [test report](docs/TEST_REPORT.md).
+
+## How it is built
+
+- `index.html`, `src/styles.css`, `src/app.mjs`: the two screens, Home and Meeting.
+- `src/voice.mjs`: browser speech recognition and spoken replies, with safe handover between the two.
+- `src/words.mjs`: turns speech in any of the seven languages into names, amounts and commands.
+- `src/ledger.mjs`: the conversation and every accounting rule.
+- `src/languages.mjs`, `src/interface.mjs`, `src/bengali.mjs`, `src/locales/`: prompts, screen text and vocabulary for each language.
+- `src/storage.mjs`: validated local storage that refuses stale or damaged data.
+- `server.mjs`, `Dockerfile`, `docker-compose.yml`: a small dependency-free server on port 8080.
+
+Records stay in the browser on the device. Use fictional data only. See [known limitations](docs/KNOWN_LIMITATIONS.md).
+
+[Product spec](docs/PRODUCT_SPEC.md) · [Architecture](docs/ARCHITECTURE.md) · [Voice flow](docs/VOICE_FLOW.md) · [Languages](docs/LANGUAGES.md) · [Project status](docs/PROJECT_STATUS.md) · [Competition brief](docs/HACKATHON_SUBMISSION.md)

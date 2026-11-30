@@ -1,12 +1,31 @@
 # Hackathon preparation
 
-## Verified public information as of 30 November 2026 IST
+## Round 2 requirements, read from the participant dashboard on 30 November 2026
 
-- **India Runs on Voice**, by Scaler and Wispr Flow, asks for voice-first tools for India. Hindi is allowed. The public page describes using Wispr Flow to build with voice and permits any editor or AI tool. That describes the build process. A mandatory Wispr runtime or API integration could not be verified. [Official theme and FAQ](https://hackos.scaler.com/wispr/)
-- **Round 1** is the Idea, Prompt and Impact warm-up. **Round 2** is online and has a common problem statement released 27 November, a Wispr masterclass and a shortlist scheduled for 2 December. The main page says submit by **29 November**, while another official page variant says **30 November**. Treat the cutoff and submission status as unresolved until the participant dashboard confirms them. [Main page](https://hackos.scaler.com/wispr/) · [Official variant](https://hackos.scaler.com/wispr/?trk=public_profile__reactions-text)
-- **Round 3** is an on-campus build and demonstration for shortlisted teams, scheduled for 13 December, with Wispr leadership, founders and investors. Individual judging weights, scoring, the Round 2 problem text, required files or links, Flow-usage proof, verification of the team’s standing and finale pitch duration were unavailable publicly. The FAQ says requirements and criteria are provided per round. [Official rounds and FAQ](https://hackos.scaler.com/wispr/)
+Source: the logged-in [Build for Bharat dashboard](https://hackos.scaler.com/wispr/dashboard.html), Round 2 section, build requirements and questions.
 
-Before any submission, verify in the logged-in dashboard whether Bol Bahi fits the common prompt, the actual deadline in IST, what artifacts or Flow evidence are required and which team edition is eligible. Claim only Flow use that actually happened. This document is a preparation brief and the project remains local.
+- **Brief.** Build a working voice-first prototype for India. One core flow that works end to end, where the main task is done by speaking. There is no common problem statement. Pick one of five themes: public infrastructure and civic services, healthcare access, inclusive education, livelihoods and small business, or everyday access for all.
+- **Deadline.** 30 November, 11:59 pm IST. One submission per team, and it is final once verified. Shortlist on 2 December. Finale on campus on 13 December.
+- **Scoring.** The dashboard states the final score as 90% build and 10% Round 1. It does not publish a detailed rubric. Its guidance is to judge the idea (real, frequent problem that voice improves), design it voice-first, build a working prototype and test it with real users.
+
+| Deliverable | Dashboard rule | Status |
+| --- | --- | --- |
+| Code on GitHub | Public repository | Public |
+| | `docker-compose.yml` that starts the app with one command | Done, verified with `docker compose up` |
+| | A port in `docker-compose.yml` that shows the app, not a default server page | Done, port 8080 |
+| | Starts and shows its main screen with no secret keys and no `.env` file | Done, the app uses no keys |
+| | `.env.example` with placeholder values if environment variables are used | Done, optional `PORT` and `HOST` only |
+| | About 300 lines or more of your own code, written during the hackathon | Done |
+| Demo video | YouTube, public or unlisted, 3 minutes or less, showing the product working. Vimeo and Drive links are rejected. | To do |
+| Pitch deck | PDF, at most 30 pages and 10 MB. Only the text is read. Cover problem and solution, who it is for and how many, dependencies with their cost or availability risks, and the launch plan. | To do |
+| Live link | Optional small bonus. Public URL showing the same prototype, reachable during evaluation. | Optional, not published |
+
+The repository must stay public until Round 2 results, and until Round 3 ends if shortlisted. Suggested theme for Bol Bahi: **livelihoods and small business**.
+
+## Deck inputs that are true of this build
+
+- **Dependencies.** The browser's Web Speech API for listening and speaking, which on Chrome may use Google's online speech service. No paid API, model or key. Risks: recognition needs a connection on most devices, language and voice coverage varies by device, and the provider can change behavior without notice. Mitigation: the parser and ledger are independent of the speech source, the typed path uses the same rules, and the [voice evaluation](VOICE_EVALUATION.md) can score any replacement engine on the same cases.
+- **Evidence.** 48 automated tests and 52 evaluation utterances across seven languages. No audio accuracy, pilot or adoption results exist yet, so claim none.
 
 ## Positioning
 
@@ -28,4 +47,4 @@ Wispr Flow can dictate a development prompt or enter a fictional utterance into 
 - **What if speech is wrong?** Uncertain names and amounts prompt a clarification. Readback precedes the final approval. Cash count provides a separate check.
 - **Who approved the loan?** The prototype records the meeting’s verbal cue after the leader runs a group check. It has no identity or quorum verification and moves no funds.
 - **What happens on bad connectivity?** Typed demonstration remains available. Browser speech, Hindi playback and device support must be checked separately.
-- **What is the deployment path?** Serve the reproducible static build over HTTPS once publication is authorized. Use fictional records only.
+- **What is the deployment path?** `docker compose up` anywhere, or serve the static `dist/` build from any HTTPS host. Use fictional records only.

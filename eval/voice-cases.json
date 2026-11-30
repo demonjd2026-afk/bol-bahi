@@ -1,49 +1,54 @@
 [
-  {
-    "id": "mixed-savings-repayment",
-    "reference": "सुनीता, पचास रुपये saving, दो सौ installment",
-    "expected": {"outcome":"proposal","member":"sunita","values":{"saving":50,"repayment":200},"step":"confirm"}
-  },
-  {
-    "id": "new-loan",
-    "reference": "Geeta ko paanch hazaar karz",
-    "expected": {"outcome":"proposal","member":"geeta","values":{"loan":5000},"step":"approve"}
-  },
-  {
-    "id": "fractional-number",
-    "reference": "रेखा, डेढ़ हज़ार बचत",
-    "expected": {"outcome":"proposal","member":"rekha","values":{"saving":1500},"step":"sure"}
-  },
-  {
-    "id": "similar-name",
-    "reference": "Sunta, pachas jama",
-    "expected": {"outcome":"clarify","field":"name"}
-  },
-  {
-    "id": "missing-amount",
-    "reference": "पूनम, बचत",
-    "expected": {"outcome":"clarify","field":"amount"}
-  },
-  {
-    "id": "overpayment",
-    "reference": "पूनम 1,000 वापस",
-    "expected": {"outcome":"proposal","member":"poonam","values":{"repayment":1000},"step":"sure"}
-  },
-  {
-    "id": "silence",
-    "reference": "",
-    "expected": {"outcome":"retry"}
-  },
-  {
-    "id": "bengali-savings-repayment",
-    "locale": "bn-IN",
-    "reference": "সুনীতা, ৫০ টাকা সঞ্চয়, দুশো টাকা কিস্তি",
-    "expected": {"outcome":"proposal","member":"sunita","values":{"saving":50,"repayment":200},"step":"confirm"}
-  },
-  {
-    "id": "bengali-missing-amount",
-    "locale": "bn-IN",
-    "reference": "পুনম, সঞ্চয়",
-    "expected": {"outcome":"clarify","field":"amount"}
-  }
+  {"id":"mixed-savings-repayment","reference":"सुनीता, पचास रुपये saving, दो सौ installment","expected":{"outcome":"proposal","member":"sunita","values":{"saving":50,"repayment":200},"step":"confirm"}},
+  {"id":"new-loan","reference":"Geeta ko paanch hazaar karz","expected":{"outcome":"proposal","member":"geeta","values":{"loan":5000},"step":"approve"}},
+  {"id":"fractional-number","reference":"रेखा, डेढ़ हज़ार बचत","expected":{"outcome":"proposal","member":"rekha","values":{"saving":1500},"step":"sure"}},
+  {"id":"similar-name","reference":"Sunta, pachas jama","expected":{"outcome":"clarify","field":"name"}},
+  {"id":"missing-amount","reference":"पूनम, बचत","expected":{"outcome":"clarify","field":"amount"}},
+  {"id":"overpayment","reference":"पूनम 1,000 वापस","expected":{"outcome":"proposal","member":"poonam","values":{"repayment":1000},"step":"sure"}},
+  {"id":"silence","reference":"","expected":{"outcome":"retry"}},
+  {"id":"bengali-savings-repayment","locale":"bn-IN","reference":"সুনীতা, ৫০ টাকা সঞ্চয়, দুশো টাকা কিস্তি","expected":{"outcome":"proposal","member":"sunita","values":{"saving":50,"repayment":200},"step":"confirm"}},
+  {"id":"bengali-missing-amount","locale":"bn-IN","reference":"পুনম, সঞ্চয়","expected":{"outcome":"clarify","field":"amount"}},
+  {"id":"hindi-code-mixed-english","locale":"hi-IN","reference":"Rekha ko teen sau rupaye loan","expected":{"outcome":"proposal","member":"rekha","values":{"loan":300},"step":"approve"}},
+  {"id":"hindi-two-amounts","locale":"hi-IN","reference":"सुनीता पचास साठ बचत","expected":{"outcome":"clarify","field":"amount"}},
+  {"id":"hindi-bare-yes","locale":"hi-IN","reference":"हाँ","expected":{"outcome":"retry"}},
+  {"id":"bengali-nine-is-a-number","locale":"bn-IN","reference":"সুনীতা, নয় টাকা সঞ্চয়","expected":{"outcome":"proposal","member":"sunita","values":{"saving":9},"step":"confirm"}},
+  {"id":"telugu-savings-repayment","locale":"te-IN","reference":"సునీత, యాభై రూపాయలు పొదుపు, రెండు వందలు వాయిదా","expected":{"outcome":"proposal","member":"sunita","values":{"saving":50,"repayment":200},"step":"confirm"}},
+  {"id":"telugu-digits","locale":"te-IN","reference":"సునీత 50 రూపాయలు పొదుపు 200 వాయిదా","expected":{"outcome":"proposal","member":"sunita","values":{"saving":50,"repayment":200},"step":"confirm"}},
+  {"id":"telugu-loan","locale":"te-IN","reference":"గీతకు ఐదు వేల రూపాయల అప్పు","expected":{"outcome":"proposal","member":"geeta","values":{"loan":5000},"step":"approve"}},
+  {"id":"telugu-two-word-number","locale":"te-IN","reference":"రేఖ ఇరవై ఐదు రూపాయలు పొదుపు","expected":{"outcome":"proposal","member":"rekha","values":{"saving":25},"step":"confirm"}},
+  {"id":"telugu-missing-amount","locale":"te-IN","reference":"పూనం పొదుపు","expected":{"outcome":"clarify","field":"amount"}},
+  {"id":"telugu-similar-name","locale":"te-IN","reference":"సునిత యాభై పొదుపు","expected":{"outcome":"clarify","field":"name"}},
+  {"id":"telugu-overpayment","locale":"te-IN","reference":"పూనం వెయ్యి వాయిదా","expected":{"outcome":"proposal","member":"poonam","values":{"repayment":1000},"step":"sure"}},
+  {"id":"telugu-two-amounts","locale":"te-IN","reference":"సునీత యాభై అరవై పొదుపు","expected":{"outcome":"clarify","field":"amount"}},
+  {"id":"tamil-savings-repayment","locale":"ta-IN","reference":"சுனிதா, ஐம்பது ரூபாய் சேமிப்பு, இருநூறு ரூபாய் தவணை","expected":{"outcome":"proposal","member":"sunita","values":{"saving":50,"repayment":200},"step":"confirm"}},
+  {"id":"tamil-digits","locale":"ta-IN","reference":"சுனிதா 50 ரூபாய் சேமிப்பு 200 ரூபாய் தவணை","expected":{"outcome":"proposal","member":"sunita","values":{"saving":50,"repayment":200},"step":"confirm"}},
+  {"id":"tamil-loan","locale":"ta-IN","reference":"கீதாவுக்கு ஐயாயிரம் ரூபாய் கடன்","expected":{"outcome":"proposal","member":"geeta","values":{"loan":5000},"step":"approve"}},
+  {"id":"tamil-fused-number","locale":"ta-IN","reference":"ரேகா இருபத்தைந்து ரூபாய் சேமிப்பு","expected":{"outcome":"proposal","member":"rekha","values":{"saving":25},"step":"confirm"}},
+  {"id":"tamil-missing-amount","locale":"ta-IN","reference":"பூனம் சேமிப்பு","expected":{"outcome":"clarify","field":"amount"}},
+  {"id":"tamil-similar-name","locale":"ta-IN","reference":"சுனித்தா ஐம்பது சேமிப்பு","expected":{"outcome":"clarify","field":"name"}},
+  {"id":"tamil-overpayment","locale":"ta-IN","reference":"பூனம் ஆயிரம் ரூபாய் தவணை","expected":{"outcome":"proposal","member":"poonam","values":{"repayment":1000},"step":"sure"}},
+  {"id":"tamil-no-kind","locale":"ta-IN","reference":"சுனிதா ஐம்பது ரூபாய்","expected":{"outcome":"retry"}},
+  {"id":"kannada-savings-repayment","locale":"kn-IN","reference":"ಸುನೀತಾ, ಐವತ್ತು ರೂಪಾಯಿ ಉಳಿತಾಯ, ಇನ್ನೂರು ರೂಪಾಯಿ ಕಂತು","expected":{"outcome":"proposal","member":"sunita","values":{"saving":50,"repayment":200},"step":"confirm"}},
+  {"id":"kannada-digits","locale":"kn-IN","reference":"ಸುನೀತಾ 50 ರೂಪಾಯಿ ಉಳಿತಾಯ 200 ರೂಪಾಯಿ ಕಂತು","expected":{"outcome":"proposal","member":"sunita","values":{"saving":50,"repayment":200},"step":"confirm"}},
+  {"id":"kannada-loan","locale":"kn-IN","reference":"ಗೀತಾಗೆ ಐದು ಸಾವಿರ ರೂಪಾಯಿ ಸಾಲ","expected":{"outcome":"proposal","member":"geeta","values":{"loan":5000},"step":"approve"}},
+  {"id":"kannada-fused-number","locale":"kn-IN","reference":"ರೇಖಾ ಇಪ್ಪತ್ತೈದು ರೂಪಾಯಿ ಉಳಿತಾಯ","expected":{"outcome":"proposal","member":"rekha","values":{"saving":25},"step":"confirm"}},
+  {"id":"kannada-missing-amount","locale":"kn-IN","reference":"ಪೂನಂ ಉಳಿತಾಯ","expected":{"outcome":"clarify","field":"amount"}},
+  {"id":"kannada-similar-name","locale":"kn-IN","reference":"ಸುನೀತ್ ಐವತ್ತು ಉಳಿತಾಯ","expected":{"outcome":"clarify","field":"name"}},
+  {"id":"kannada-overpayment","locale":"kn-IN","reference":"ಪೂನಂ ಸಾವಿರ ರೂಪಾಯಿ ಕಂತು","expected":{"outcome":"proposal","member":"poonam","values":{"repayment":1000},"step":"sure"}},
+  {"id":"kannada-two-members","locale":"kn-IN","reference":"ಸುನೀತಾ ಗೀತಾ ಐವತ್ತು ಉಳಿತಾಯ","expected":{"outcome":"clarify","field":"name"}},
+  {"id":"malayalam-savings-repayment","locale":"ml-IN","reference":"സുനിത, അമ്പത് രൂപ സമ്പാദ്യം, ഇരുനൂറ് രൂപ തവണ","expected":{"outcome":"proposal","member":"sunita","values":{"saving":50,"repayment":200},"step":"confirm"}},
+  {"id":"malayalam-digits","locale":"ml-IN","reference":"സുനിത 50 രൂപ സമ്പാദ്യം 200 രൂപ തവണ","expected":{"outcome":"proposal","member":"sunita","values":{"saving":50,"repayment":200},"step":"confirm"}},
+  {"id":"malayalam-loan","locale":"ml-IN","reference":"ഗീതയ്ക്ക് അയ്യായിരം രൂപ വായ്പ","expected":{"outcome":"proposal","member":"geeta","values":{"loan":5000},"step":"approve"}},
+  {"id":"malayalam-fused-number","locale":"ml-IN","reference":"രേഖ ഇരുപത്തിയഞ്ച് രൂപ സമ്പാദ്യം","expected":{"outcome":"proposal","member":"rekha","values":{"saving":25},"step":"confirm"}},
+  {"id":"malayalam-missing-amount","locale":"ml-IN","reference":"പൂനം സമ്പാദ്യം","expected":{"outcome":"clarify","field":"amount"}},
+  {"id":"malayalam-similar-name","locale":"ml-IN","reference":"സുനിദ അമ്പത് സമ്പാദ്യം","expected":{"outcome":"clarify","field":"name"}},
+  {"id":"malayalam-overpayment","locale":"ml-IN","reference":"പൂനം ആയിരം രൂപ തവണ","expected":{"outcome":"proposal","member":"poonam","values":{"repayment":1000},"step":"sure"}},
+  {"id":"malayalam-loan-with-deposit","locale":"ml-IN","reference":"സുനിത അമ്പത് സമ്പാദ്യം അയ്യായിരം വായ്പ","expected":{"outcome":"retry"}},
+  {"id":"odia-savings-repayment","locale":"or-IN","reference":"ସୁନୀତା, ପଚାଶ ଟଙ୍କା ସଞ୍ଚୟ, ଦୁଇ ଶହ ଟଙ୍କା କିସ୍ତି","expected":{"outcome":"proposal","member":"sunita","values":{"saving":50,"repayment":200},"step":"confirm"}},
+  {"id":"odia-digits","locale":"or-IN","reference":"ସୁନୀତା ୫୦ ଟଙ୍କା ସଞ୍ଚୟ ୨୦୦ ଟଙ୍କା କିସ୍ତି","expected":{"outcome":"proposal","member":"sunita","values":{"saving":50,"repayment":200},"step":"confirm"}},
+  {"id":"odia-loan","locale":"or-IN","reference":"ଗୀତାକୁ ପାଞ୍ଚ ହଜାର ଟଙ୍କା ଋଣ","expected":{"outcome":"proposal","member":"geeta","values":{"loan":5000},"step":"approve"}},
+  {"id":"odia-missing-amount","locale":"or-IN","reference":"ପୁନମ ସଞ୍ଚୟ","expected":{"outcome":"clarify","field":"amount"}},
+  {"id":"odia-similar-name","locale":"or-IN","reference":"ସୁନିତ ପଚାଶ ସଞ୍ଚୟ","expected":{"outcome":"clarify","field":"name"}},
+  {"id":"odia-overpayment","locale":"or-IN","reference":"ପୁନମ ହଜାରେ ଟଙ୍କା କିସ୍ତି","expected":{"outcome":"proposal","member":"poonam","values":{"repayment":1000},"step":"sure"}},
+  {"id":"odia-unknown-number-word","locale":"or-IN","reference":"ସୁନୀତା ଏକାବନ ଟଙ୍କା ସଞ୍ଚୟ","expected":{"outcome":"clarify","field":"amount"}}
 ]

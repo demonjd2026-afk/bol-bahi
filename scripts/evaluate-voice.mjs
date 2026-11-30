@@ -47,6 +47,7 @@ try {
   let passed = 0;
   let scored = 0;
   let wrongActions = 0;
+  const byLanguage = new Map();
   console.log(resultsPath ? 'Supplied transcripts' : 'Synthetic reference text (no audio or provider tested)');
   for (const { id, locale, reference, expected } of cases) {
     if (results && !Object.hasOwn(results, id)) {
@@ -56,12 +57,17 @@ try {
     const actual = classify(results ? results[id] : reference, locale);
     const match = isDeepStrictEqual(actual, expected);
     scored++;
+    const tally = byLanguage.get(locale ?? 'hi-IN') ?? { passed: 0, scored: 0 };
+    tally.scored++;
+    if (match) tally.passed++;
+    byLanguage.set(locale ?? 'hi-IN', tally);
     if (match) passed++;
     else if (['proposal', 'unexpected-command'].includes(actual.outcome)) wrongActions++;
     console.log(`${match ? 'PASS' : 'FAIL'} ${id} → ${JSON.stringify(actual)}`);
     if (!match) console.log(`  Expected ${JSON.stringify(expected)}`);
   }
-  console.log(`\n${passed}/${scored} correct. Coverage ${scored}/${cases.length}. Incorrect proposals or actions: ${wrongActions}.`);
+  console.log(`\n${[...byLanguage].map(([tag, tally]) => `${tag} ${tally.passed}/${tally.scored}`).join(' · ')}`);
+  console.log(`${passed}/${scored} correct. Coverage ${scored}/${cases.length}. Incorrect proposals or actions: ${wrongActions}.`);
   if (!scored || passed !== scored) process.exitCode = 1;
 } catch (error) {
   console.error(error.message);

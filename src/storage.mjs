@@ -63,8 +63,7 @@ export function openLedgerStorage(area, locks) {
   return {
     data,
     run: change => {
-      if (!locks?.request) throw new Error('Web Locks is unavailable');
-      return locks.request(key, () => {
+      const guarded = () => {
         locked = true;
         try {
           if (area.getItem(key) !== snapshot) throw new Error('The ledger changed in another tab');
@@ -72,7 +71,10 @@ export function openLedgerStorage(area, locks) {
         } finally {
           locked = false;
         }
-      });
+      };
+      // Web Locks needs HTTPS or localhost. On a plain HTTP address the snapshot check
+      // alone still rejects a write that would overwrite another tab's newer ledger.
+      return locks?.request ? locks.request(key, guarded) : Promise.resolve().then(guarded);
     },
     save: updated => {
       if (!locked) throw new Error('A ledger write requires a lock');
@@ -80,5 +82,14 @@ export function openLedgerStorage(area, locks) {
       area.setItem(key, next);
       snapshot = next;
     },
+  };
+}
+
+// A session-only stand-in for browsers that block site storage, so the demo still runs.
+export function memoryArea() {
+  const items = new Map();
+  return {
+    getItem: key => items.has(key) ? items.get(key) : null,
+    setItem: (key, value) => { items.set(key, String(value)); },
   };
 }

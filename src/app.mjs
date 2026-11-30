@@ -1,17 +1,30 @@
-import { getInterface } from './interface.mjs';
+import { getInterface, languageOptions } from './interface.mjs';
 import { activeEntries, balances, emptyLedger, entryId, LedgerFlow, localDate, meetingLoans, meetingTotal, members } from './ledger.mjs';
-import { openLedgerStorage, storageKey } from './storage.mjs';
+import { memoryArea, openLedgerStorage, storageKey } from './storage.mjs';
 import { Voice } from './voice.mjs';
 
 const byId = id => document.getElementById(id);
 const localeKey = 'bol-bahi-voice-language';
 let locale;
 try { locale = localStorage.getItem(localeKey); } catch { /* Use Hindi by default. */ }
+// First visit: start in the phone's own language when Bol Bahi supports it.
+locale ??= languageOptions.find(([tag]) =>
+  (navigator.languages ?? []).some(preferred => preferred.split('-')[0] === tag.split('-')[0]))?.[0];
 let storage;
+let sessionOnly = false;
+let area;
 try {
-  storage = openLedgerStorage(localStorage, navigator.locks);
+  area = window.localStorage;
+  area.getItem(storageKey);
 } catch {
-  // Fall back to a readable demo without overwriting a damaged or blocked ledger.
+  // Site storage is blocked. Keep the ledger for this visit only.
+  area = memoryArea();
+  sessionOnly = true;
+}
+try {
+  storage = openLedgerStorage(area, navigator.locks);
+} catch {
+  // A damaged saved ledger stays untouched. The screen still loads so it can be inspected.
 }
 
 const flow = new LedgerFlow(storage?.data ?? emptyLedger(), {
@@ -34,6 +47,13 @@ let demoActive = false;
 let currentStatus = 'off';
 
 const languageSelect = byId('language');
+languageSelect.replaceChildren(...languageOptions.map(([tag, label]) => {
+  const option = document.createElement('option');
+  option.value = tag;
+  option.lang = tag.split('-')[0];
+  option.textContent = label;
+  return option;
+}));
 let ui = getInterface(flow.language.tag);
 let currency = new Intl.NumberFormat(flow.language.tag);
 let idleTimer;
@@ -342,6 +362,7 @@ function renderLanguage() {
   document.querySelector('main').lang = tag;
   for (const node of speechTextNodes) node.lang = tag;
   voice.locale = tag;
+  voice.messages = ui;
   currency = new Intl.NumberFormat(tag);
   languageSelect.value = tag;
   for (const [id, text] of Object.entries(ui.text)) {
@@ -361,4 +382,7 @@ languageSelect.addEventListener('change', () => {
 flow.home();
 renderLanguage();
 render();
-if (!storage || !navigator.locks) showNotice('बही उपलब्ध नहीं है। Check browser storage and use localhost or HTTPS.');
+if (!storage) showNotice('बही उपलब्ध नहीं है। The saved ledger could not be read. Clear this site’s data to start again.');
+else if (sessionOnly) showNotice('This browser blocks site storage. Entries last until this tab is closed.');
+else if (!window.isSecureContext) showNotice('The microphone needs HTTPS or localhost. Type a demo command to try the full flow here.');
+if (!window.isSecureContext || !voice.supported) byId('demo').open = true;

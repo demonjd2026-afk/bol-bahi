@@ -12,6 +12,11 @@ export class Voice {
     this.delays = delays;
     this.enabled = false;
     this.locale = 'hi-IN';
+    // Shown when the device has no voice or recognizer for the chosen language.
+    this.messages = {
+      voiceMissing: 'हिंदी आवाज़ नहीं चली। Enable a Hindi voice or use the typed demo.',
+      recognitionMissing: 'इस ब्राउज़र में हिंदी पहचान उपलब्ध नहीं है। Try the typed demo.',
+    };
     this.recognition = null;
     this.reply = null;
     this.restartTimer = null;
@@ -103,9 +108,7 @@ export class Voice {
     const voices = this.synthesis?.getVoices() ?? [];
     const language = this.locale.split('-')[0];
     const matching = voices.filter(voice => voice.lang.toLowerCase().split(/[-_]/)[0] === language);
-    const message = language === 'bn'
-      ? 'বাংলা কণ্ঠ চালু হয়নি। বাংলা কণ্ঠ যোগ করুন বা ডেমোতে লিখুন।'
-      : 'हिंदी आवाज़ नहीं चली। Enable a Hindi voice or use the typed demo.';
+    const message = this.messages.voiceMissing;
     if (!this.Utterance || !this.synthesis || (voices.length && !matching.length)) {
       finish(message);
       return;
@@ -184,7 +187,7 @@ export class Voice {
     api.onerror = event => {
       if (['aborted', 'no-speech'].includes(event.error)) return;
       const message = event.error === 'language-not-supported'
-        ? (this.locale === 'bn-IN' ? 'এই ব্রাউজার বাংলায় শুনতে পারছে না। ডেমোতে লিখে দেখুন।' : 'इस ब्राउज़र में हिंदी पहचान उपलब्ध नहीं है। Try the typed demo.')
+        ? this.messages.recognitionMissing
         : ['not-allowed', 'service-not-allowed'].includes(event.error)
         ? 'माइक की अनुमति दें। Allow the microphone and tap to retry.'
         : event.error === 'network'

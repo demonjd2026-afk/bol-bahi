@@ -1,5 +1,5 @@
 import { getLanguage, languages } from './languages.mjs';
-import { amount, clean, distance, kinds, paymentParts, tokens } from './words.mjs';
+import { amount, clean, distance, kinds, paymentParts, plain, tokens } from './words.mjs';
 
 export const members = [
   { id: 'sunita', name: 'सुनीता', label: 'Sunita', aliases: ['sunita', 'suneeta', 'सुनीता', 'सुनिता'], saving: 9350, loan: 2000, installment: 200 },
@@ -14,8 +14,23 @@ export const formatAmount = value => currency.format(value);
 export const localDate = (now = new Date()) =>
   [now.getFullYear(), now.getMonth() + 1, now.getDate()].join('-');
 export const memberName = (member, language) => language.names[member.id] ?? member.name;
-const memberAliases = member => [...member.aliases, ...Object.values(languages)
-  .map(language => memberName(member, language).normalize('NFC'))];
+// Every spelling a member can be addressed by, in any supported language, including
+// forms such as Telugu "గీతకు" (to Geeta) where the case ending is attached to the name.
+const aliasCache = new Map(members.map(member => [member.id, [...new Set([
+  ...member.aliases,
+  ...Object.values(languages).flatMap(language =>
+    [memberName(member, language), ...(language.nameForms?.[member.id] ?? [])]),
+].map(plain))]]));
+const memberAliases = member => aliasCache.get(member.id);
+
+// randomUUID exists only on HTTPS or localhost. getRandomValues works on any address,
+// so a meeting can still start when the app is opened over plain HTTP.
+export function meetingId() {
+  const crypto = globalThis.crypto;
+  if (crypto?.randomUUID) return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+}
 
 export const emptyLedger = () => ({ entries: [], reversals: [], meeting: null, pastMeetings: [] });
 
@@ -81,7 +96,7 @@ function amountsSpoken(values, language) {
 }
 
 export class LedgerFlow {
-  constructor(data, { save, now = () => new Date(), id = () => globalThis.crypto.randomUUID(), locale }) {
+  constructor(data, { save, now = () => new Date(), id = meetingId, locale }) {
     this.data = data;
     this.save = save;
     this.now = now;

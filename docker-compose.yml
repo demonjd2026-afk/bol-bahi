@@ -1,0 +1,8 @@
+# Start Bol Bahi with:  docker compose up
+# Then open http://localhost:8080/ in Chrome. No .env file or API key is needed.
+services:
+  bol-bahi:
+    build: .
+    ports:
+      - "8080:8080"
+    restart: unless-stopped

@@ -1,9 +1,10 @@
-import { copyFile, mkdir } from 'node:fs/promises';
+import { cp, mkdir, rm } from 'node:fs/promises';
 
+// Copies the runtime files into dist/. There is no bundler and nothing to install.
 const root = new URL('../', import.meta.url);
-await mkdir(new URL('dist/src/', root), { recursive: true });
-const files = ['index.html', 'src/styles.css', 'src/app.mjs', 'src/ledger.mjs',
-  'src/storage.mjs', 'src/voice.mjs', 'src/words.mjs', 'src/languages.mjs', 'src/bengali.mjs',
-  'src/interface.mjs'];
-await Promise.all(files.map(path => copyFile(new URL(path, root), new URL(`dist/${path}`, root))));
+const dist = new URL('dist/', root);
+await rm(dist, { recursive: true, force: true });
+await mkdir(dist, { recursive: true });
+await cp(new URL('index.html', root), new URL('index.html', dist));
+await cp(new URL('src/', root), new URL('src/', dist), { recursive: true });
 console.log('Static app built in dist/');

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { balances, emptyLedger, LedgerFlow } from '../src/ledger.mjs';
-import { decodeLedger, openLedgerStorage } from '../src/storage.mjs';
+import { decodeLedger, openLedgerStorage, storageKey } from '../src/storage.mjs';
 
 const legacy = {
   entries: [{ member: 'sunita', meeting: 'old', day: '2026-11-30', values: { saving: 50 } }],
@@ -61,4 +61,32 @@ test('storage failure leaves both the committed balance and pending proposal int
   assert.equal(balances(flow.data).sunita.saving, 9400);
   flow.interrupt();
   assert.equal(flow.phase, 'entries');
+});
+
+test('works without Web Locks on a plain HTTP address and still rejects a stale tab', async () => {
+  const { memoryArea } = await import('../src/storage.mjs');
+  const area = memoryArea();
+  const first = openLedgerStorage(area, undefined);
+  const second = openLedgerStorage(area, undefined);
+  const updated = { ...first.data, meeting: { id: 'm1', stage: 'attendance', attendance: {} } };
+  await first.run(() => first.save(updated));
+  assert.equal(JSON.parse(area.getItem(storageKey)).meeting.id, 'm1');
+  await assert.rejects(Promise.resolve().then(() => second.run(() => second.save(second.data))), /another tab/);
+  assert.throws(() => first.save(updated), /requires a lock/);
+});
+
+test('a meeting id can be made without crypto.randomUUID', async () => {
+  const { meetingId } = await import('../src/ledger.mjs');
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+  Object.defineProperty(globalThis, 'crypto', {
+    configurable: true,
+    value: { getRandomValues: bytes => original.get.call(globalThis).getRandomValues(bytes) },
+  });
+  try {
+    const [one, two] = [meetingId(), meetingId()];
+    assert.match(one, /^[0-9a-f]{32}$/);
+    assert.notEqual(one, two);
+  } finally {
+    Object.defineProperty(globalThis, 'crypto', original);
+  }
 });
